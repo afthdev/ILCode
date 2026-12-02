@@ -1,0 +1,12 @@
+{
+  "name": "ilcode-backend",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Tiny zero-dependency backend for ILCode: hardcoded users, signed tokens, progress in a JSON file.",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js",
+    "hash": "node hash-password.js"
+  }
+}

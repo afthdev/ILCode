@@ -12,6 +12,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { topicStats, topics } from "@/content";
 import { useProgress } from "@/lib/progress";
+import { useAuth } from "@/lib/auth";
 
 type DrawerValue = {
   isOpen: boolean;
@@ -44,6 +45,7 @@ export function useDrawer(): DrawerValue {
 function TopicsDrawer({ open, onClose }: { open: boolean; onClose: () => void }) {
   const pathname = usePathname();
   const { solved, reset } = useProgress();
+  const { user, openLogin, logout } = useAuth();
   const closeRef = useRef<HTMLButtonElement>(null);
   const restoreRef = useRef<HTMLElement | null>(null);
 
@@ -158,7 +160,10 @@ function TopicsDrawer({ open, onClose }: { open: boolean; onClose: () => void })
 
           <div className="mt-6 border-t border-line px-2 pt-4">
             <p className="text-[12px] leading-5 text-muted">
-              More topics are on the way. Progress is saved in this browser only.
+              More topics are on the way.{" "}
+              {user
+                ? "Progress syncs to your account."
+                : "Progress is saved in this browser only."}
             </p>
             <button
               type="button"
@@ -170,15 +175,52 @@ function TopicsDrawer({ open, onClose }: { open: boolean; onClose: () => void })
               Reset progress
             </button>
           </div>
-        </div>
 
-        <div className="border-t border-line px-5 py-4">
-          <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-muted">
-            Git topic
-          </p>
-          <p className="mt-1 text-[11.5px] leading-5 text-muted">
-            Command line only — no GitHub account needed.
-          </p>
+          <div className="mt-4 space-y-4 border-t border-line px-2 pt-4">
+            {user ? (
+              <div>
+                <p className="text-[11.5px] text-muted">
+                  Signed in as{" "}
+                  <span className="font-medium text-ink">{user.username}</span>
+                </p>
+                <p className="mt-1 text-[11px] leading-5 text-muted">
+                  Progress syncs to the backend.
+                </p>
+                <button
+                  type="button"
+                  onClick={logout}
+                  className="mt-2 text-[11px] text-muted underline decoration-line-strong underline-offset-4 transition-colors hover:text-ink"
+                >
+                  Log out
+                </button>
+              </div>
+            ) : (
+              <div>
+                <p className="text-[11.5px] leading-5 text-muted">
+                  Progress is saved in this browser only.
+                </p>
+                <button
+                  type="button"
+                  onClick={() => {
+                    onClose();
+                    openLogin();
+                  }}
+                  className="mt-2 text-[11px] text-ink underline decoration-line-strong underline-offset-4 transition-colors hover:text-accent"
+                >
+                  Log in to keep it with your account
+                </button>
+              </div>
+            )}
+
+            <div>
+              <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-muted">
+                Git topic
+              </p>
+              <p className="mt-1 text-[11px] leading-5 text-muted">
+                Command line only — no GitHub account needed.
+              </p>
+            </div>
+          </div>
         </div>
       </div>
     </div>

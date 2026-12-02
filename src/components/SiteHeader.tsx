@@ -2,10 +2,12 @@
 
 import Link from "next/link";
 import { useDrawer } from "./Drawer";
+import { useAuth } from "@/lib/auth";
 import { useProgress } from "@/lib/progress";
 
 export function SiteHeader() {
   const { open } = useDrawer();
+  const { user, openLogin } = useAuth();
   const { solvedCount, totalCount } = useProgress();
   const percent = totalCount === 0 ? 0 : Math.round((solvedCount / totalCount) * 100);
 
@@ -20,6 +22,21 @@ export function SiteHeader() {
         </Link>
 
         <div className="flex items-center gap-2 sm:gap-4">
+          {user ? (
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-line bg-surface px-2.5 py-1 text-[11.5px] text-muted">
+              <span className="h-1.5 w-1.5 rounded-full bg-good" aria-hidden />
+              {user.username}
+            </span>
+          ) : (
+            <button
+              type="button"
+              onClick={openLogin}
+              className="rounded-full px-2 py-1 text-[12.5px] text-muted transition-colors hover:text-ink"
+            >
+              Log in
+            </button>
+          )}
+
           <div className="hidden items-center gap-2.5 text-[12px] text-muted sm:flex">
             <span className="font-mono">
               {solvedCount}/{totalCount}

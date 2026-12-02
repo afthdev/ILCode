@@ -2,8 +2,8 @@
 
 A hands-on coding school that runs in a browser tab. Two topics —
 **JavaScript** and **Git** — with short lessons, a live editor or terminal,
-auto-checked exercises, hints, solutions and progress that never leaves the
-machine. No account, no backend, no setup.
+auto-checked exercises, hints and solutions. Progress is local by default and
+syncs to a tiny backend when you log in.
 
 ## Topics
 
@@ -21,20 +21,88 @@ page.
 
 ```bash
 npm install
-npm run dev      # http://localhost:3000
-npm run build
+
+# terminal 1 — frontend
+npm run dev            # http://localhost:3000
+
+# terminal 2 — backend
+npm run backend:dev    # http://localhost:4000
 ```
+
+`npm run backend` runs it once without `--watch`. The backend has **zero
+dependencies** (Node built-ins only), so there is nothing to `npm install`
+inside `backend/`.
+
+## Accounts and progress sync
+
+Two hardcoded accounts, no database:
+
+| Username | Password |
+| --- | --- |
+| `barr` | `123456` |
+| `bea` | `123456` |
+
+Passwords live in `backend/users.js` as scrypt hashes, not plain text. Change
+one from the `backend` folder:
+
+```bash
+npm run hash -- "new-password"
+# paste the printed salt + hash into users.js
+```
+
+How it works:
+
+- `POST /api/login` checks the password and returns an HMAC-signed token
+  (7 days) plus the user's saved progress.
+- `GET /api/progress` / `PUT /api/progress` use `Authorization: Bearer <token>`.
+- Progress is stored in `backend/data/progress.json`, keyed by username.
+- On login, backend progress is **merged** with what this browser already has
+  (union of solved exercise ids) and the union is pushed back. Nothing is lost.
+- Solving an exercise while signed in pushes a debounced update (~350ms).
+- Logging out keeps local progress; resetting progress clears the account's
+  saved list too on the next push.
+- If the backend is down, lessons and local progress still work. Login shows
+  "Cannot reach the backend".
+
+Endpoints:
+
+```
+POST /api/login      { username, password } -> { token, user, solved }
+GET  /api/progress   Bearer token           -> { solved: string[] }
+PUT  /api/progress   Bearer token, { solved: string[] } -> { ok, count }
+GET  /api/health
+```
+
+Configuration (optional):
+
+| Where | Variable | Default |
+| --- | --- | --- |
+| backend | `PORT` | `4000` |
+| backend | `FRONTEND_ORIGIN` | `http://localhost:3000,http://127.0.0.1:3000` |
+| backend | `SESSION_SECRET` | dev fallback (set it) |
+| frontend | `NEXT_PUBLIC_API_URL` | `http://localhost:4000` |
+
+Demo-only security: tokens sit in `localStorage`, progress is a plain JSON
+file, there is no rate limiting and no sign-up. Do not expose this backend as-is
+or reuse the demo passwords. Set `SESSION_SECRET` and serve over HTTPS if it
+ever leaves localhost.
 
 ## Layout
 
 ```
+backend/
+  server.js                         # HTTP server, auth, progress routes
+  users.js                          # hardcoded users (scrypt hashes)
+  hash-password.js                  # generate a salt + hash
+  data/progress.json                # created at runtime, gitignored
 src/
   app/
     page.tsx                        # landing page
     topics/[topic]/page.tsx         # topic overview + curriculum
     topics/[topic]/[lesson]/page.tsx
   components/
-    Drawer.tsx                      # topic drawer (global, header trigger)
+    Drawer.tsx                      # topic drawer + account block
+    LoginDialog.tsx
     SiteHeader.tsx
     Curriculum.tsx                  # per-topic syllabus list
     LessonView.tsx
@@ -50,7 +118,9 @@ src/
   lib/
     sandbox.ts                      # worker/iframe runner
     gitCheck.ts                     # command normalisation + matching
-    progress.tsx                    # localStorage store
+    progress.tsx                    # localStorage store + backend push
+    auth.tsx / authSession.ts       # login state, token storage
+    api.ts                          # backend client
     highlight.ts                    # JS + shell tokenizers
 ```
 
@@ -63,8 +133,9 @@ src/
   and a leading `$` do not matter — and compare it against a list of accepted
   forms. Press Enter or the button to check. This is a drill: no real shell or
   repository is mutated.
-- **Progress** is stored in `localStorage` under `ilcode-progress-v1`, keyed
-  by exercise id. A lesson is complete when all of its exercises pass.
+- **Progress** is an exercise-id set in `localStorage` (`ilcode-progress-v1`),
+  optionally mirrored to the backend. A lesson is complete when all of its
+  exercises pass.
 
 ## Adding a topic
 
@@ -81,4 +152,5 @@ generated from that registry.
   offline with the real `Response` shape.
 - The DOM preview under the editor is a static snapshot; interactions are
   exercised by the checks.
-- Progress is per browser profile. Clearing site data resets it.
+- Local progress is per browser profile. Clearing site data resets it; a login
+  restores what the backend has.

@@ -8,6 +8,8 @@ import {
   useSyncExternalStore,
 } from "react";
 import { allExercises, type Lesson } from "@/content";
+import { saveProgress } from "./api";
+import { getActiveToken } from "./authSession";
 
 const STORAGE_KEY = "ilcode-progress-v1";
 
@@ -78,12 +80,46 @@ function commit(next: Solved) {
   listeners.forEach((listener) => listener());
 }
 
+let pushTimer: ReturnType<typeof setTimeout> | null = null;
+
+function schedulePush(delay = 350) {
+  if (!getActiveToken()) return;
+  if (pushTimer) clearTimeout(pushTimer);
+
+  pushTimer = setTimeout(() => {
+    pushTimer = null;
+    const token = getActiveToken();
+    if (!token) return;
+    void saveProgress(token, Object.keys(getSnapshot())).catch(() => {
+      // backend unreachable: localStorage still holds the progress
+    });
+  }, delay);
+}
+
+/** Merges progress pulled from the backend with what this browser already has. */
+export function mergeRemoteSolved(ids: string[]) {
+  const current = getSnapshot();
+  const next: Solved = { ...current };
+  let changed = false;
+
+  for (const id of ids) {
+    if (!next[id]) {
+      next[id] = true;
+      changed = true;
+    }
+  }
+
+  if (changed) commit(next);
+  schedulePush(0);
+}
+
 export function ProgressProvider({ children }: { children: React.ReactNode }) {
   const solved = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
 
   const markSolved = useCallback((exerciseId: string) => {
     if (getSnapshot()[exerciseId]) return;
     commit({ ...getSnapshot(), [exerciseId]: true });
+    schedulePush();
   }, []);
 
   const reset = useCallback(() => {
@@ -94,6 +130,7 @@ export function ProgressProvider({ children }: { children: React.ReactNode }) {
       // ignore
     }
     listeners.forEach((listener) => listener());
+    schedulePush();
   }, []);
 
   const value = useMemo<ProgressContextValue>(() => {

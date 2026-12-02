@@ -3,6 +3,8 @@ import Link from "next/link";
 import "./globals.css";
 import { ProgressProvider } from "@/lib/progress";
 import { DrawerProvider } from "@/components/Drawer";
+import { AuthProvider } from "@/lib/auth";
+import { LoginDialog } from "@/components/LoginDialog";
 import { SiteHeader } from "@/components/SiteHeader";
 
 export const metadata: Metadata = {
@@ -16,7 +18,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="en" className="h-full">
       <body className="flex min-h-full flex-col">
         <ProgressProvider>
-          <DrawerProvider>
+          <AuthProvider>
+            <DrawerProvider>
             <SiteHeader />
             <main className="flex-1">{children}</main>
             <footer className="mt-20 border-t border-line">
@@ -38,7 +41,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                 </nav>
               </div>
             </footer>
-          </DrawerProvider>
+            </DrawerProvider>
+            <LoginDialog />
+          </AuthProvider>
         </ProgressProvider>
       </body>
     </html>
