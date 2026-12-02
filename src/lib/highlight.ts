@@ -1,0 +1,54 @@
+const KEYWORDS = new Set([
+  "const", "let", "var", "function", "return", "if", "else", "for", "while",
+  "do", "break", "continue", "new", "class", "extends", "super", "this",
+  "try", "catch", "finally", "throw", "typeof", "instanceof", "in", "of",
+  "switch", "case", "default", "async", "await", "import", "export", "from",
+  "static", "get", "set", "delete", "void", "yield", "with",
+]);
+
+const LITERALS = new Set(["true", "false", "null", "undefined", "NaN", "Infinity"]);
+
+const TOKEN =
+  /(\/\/[^\n]*|\/\*[\s\S]*?\*\/)|('(?:\\.|[^'\\\n])*'|"(?:\\.|[^"\\\n])*"|`(?:\\.|[^`\\])*`)|(\b\d[\d_]*(?:\.\d+)?(?:[eE][+-]?\d+)?\b)|([A-Za-z_$][\w$]*)/g;
+
+function escapeHtml(value: string) {
+  return value
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
+/** Tiny JS tokenizer used for read-only code blocks and the editor overlay. */
+export function highlightJs(code: string): string {
+  let out = "";
+  let last = 0;
+
+  for (const match of code.matchAll(TOKEN)) {
+    const index = match.index ?? 0;
+    if (index > last) out += escapeHtml(code.slice(last, index));
+
+    const [text, comment, string, number, word] = match;
+    if (comment) {
+      out += `<span class="tok-com">${escapeHtml(text)}</span>`;
+    } else if (string) {
+      out += `<span class="tok-str">${escapeHtml(text)}</span>`;
+    } else if (number) {
+      out += `<span class="tok-num">${escapeHtml(text)}</span>`;
+    } else if (word) {
+      if (KEYWORDS.has(word)) {
+        out += `<span class="tok-key">${escapeHtml(text)}</span>`;
+      } else if (LITERALS.has(word)) {
+        out += `<span class="tok-lit">${escapeHtml(text)}</span>`;
+      } else {
+        out += escapeHtml(text);
+      }
+    } else {
+      out += escapeHtml(text);
+    }
+    last = index + text.length;
+  }
+
+  if (last < code.length) out += escapeHtml(code.slice(last));
+  return out;
+}

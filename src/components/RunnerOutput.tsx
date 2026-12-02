@@ -1,0 +1,119 @@
+"use client";
+
+import type { RunOutcome } from "@/lib/sandbox";
+
+const PREVIEW_CSS = `
+  :root { color-scheme: light; }
+  body {
+    margin: 0;
+    padding: 14px 16px;
+    font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+    font-size: 14px;
+    line-height: 1.6;
+    color: #1a1a18;
+    background: #fffefb;
+  }
+  h1, h2, h3 { font-size: 15px; font-weight: 600; margin: 0 0 8px; }
+  p { margin: 6px 0; }
+  ul, ol { margin: 6px 0; padding-left: 20px; }
+  li { margin: 2px 0; }
+  li.done { color: #6d6a63; text-decoration: line-through; }
+  button {
+    margin: 0 6px 6px 0;
+    padding: 4px 12px;
+    border: 1px solid #d2cec4;
+    border-radius: 6px;
+    background: #f6f5f1;
+    color: #1a1a18;
+    font: inherit;
+    font-size: 13px;
+  }
+  input {
+    padding: 5px 9px;
+    border: 1px solid #d2cec4;
+    border-radius: 6px;
+    background: #fff;
+    font: inherit;
+    font-size: 13px;
+  }
+`;
+
+function previewDocument(html: string) {
+  return `<!doctype html><html><head><meta charset="utf-8" /><style>${PREVIEW_CSS}</style></head><body>${html}</body></html>`;
+}
+
+type Props = {
+  outcome: RunOutcome | null;
+  running: boolean;
+  emptyHint?: string;
+};
+
+export function RunnerOutput({ outcome, running, emptyHint }: Props) {
+  const hasLogs = Boolean(outcome?.logs.length);
+  const hasPreview = Boolean(outcome?.html && outcome.html.trim().length > 0);
+
+  if (!outcome && !running) {
+    return (
+      <div className="border-t border-white/10 px-4 py-3 font-mono text-[11px] text-white/35">
+        {emptyHint ?? "console · output appears here"}
+      </div>
+    );
+  }
+
+  return (
+    <div className="border-t border-white/10">
+      <div className="flex items-center justify-between px-4 py-2 font-mono text-[10px] uppercase tracking-[0.18em] text-white/35">
+        <span>console</span>
+        {running ? <span className="text-white/60">running…</span> : null}
+      </div>
+
+      <div className="scroll-thin max-h-56 overflow-auto px-4 pb-4 font-mono text-[12px] leading-6">
+        {outcome?.error ? (
+          <p className="whitespace-pre-wrap text-[#e8a396]">{outcome.error}</p>
+        ) : null}
+
+        {hasLogs
+          ? outcome?.logs.map((entry, index) => (
+              <p
+                key={index}
+                className={
+                  entry.level === "error"
+                    ? "whitespace-pre-wrap text-[#e8a396]"
+                    : entry.level === "warn"
+                      ? "whitespace-pre-wrap text-[#e3c48d]"
+                      : "whitespace-pre-wrap text-[#d8d5c9]"
+                }
+              >
+                <span className="mr-2 text-white/30">›</span>
+                {entry.text}
+              </p>
+            ))
+          : null}
+
+        {!outcome?.error && !hasLogs ? (
+          <p className="text-white/35">
+            {outcome?.html
+              ? "No console output."
+              : outcome?.results.length
+                ? "Checks ran — no console output."
+                : "Nothing logged yet — try console.log()."}
+          </p>
+        ) : null}
+      </div>
+
+      {hasPreview ? (
+        <div className="border-t border-line bg-surface">
+          <p className="px-4 pt-2 font-mono text-[10px] uppercase tracking-[0.18em] text-muted">
+            preview
+          </p>
+          <iframe
+            title="Rendered output"
+            sandbox=""
+            srcDoc={previewDocument(outcome?.html ?? "")}
+            className="h-44 w-full border-0"
+          />
+        </div>
+      ) : null}
+    </div>
+  );
+}
