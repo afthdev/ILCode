@@ -1,13 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import {
-  MODULES,
-  allLessons,
-  lessonIndex,
-  lessonsInModule,
-  moduleStats,
-} from "@/content";
+import { getTopic, topicStats } from "@/content";
 import { useProgress } from "@/lib/progress";
 
 function StatusDot({ done }: { done: boolean }) {
@@ -25,27 +19,37 @@ function StatusDot({ done }: { done: boolean }) {
   );
 }
 
-export function Curriculum() {
-  const { isLessonDone, solvedCount, totalCount, reset } = useProgress();
-  const percent = totalCount === 0 ? 0 : Math.round((solvedCount / totalCount) * 100);
-  const coreLessons = allLessons.filter((lesson) => lesson.module !== "projects").length;
+export function TopicCurriculum({ topicSlug }: { topicSlug: string }) {
+  const { isLessonDone, solved } = useProgress();
+  const topic = getTopic(topicSlug);
+
+  if (!topic) return null;
+
+  const stats = topicStats(topic);
+
+  const solvedCount = topic.lessons.reduce(
+    (total, lesson) =>
+      total + lesson.exercises.filter((exercise) => solved[exercise.id]).length,
+    0,
+  );
+  const percent =
+    stats.exercises === 0 ? 0 : Math.round((solvedCount / stats.exercises) * 100);
 
   return (
-    <section
-      id="curriculum"
-      className="mx-auto max-w-6xl scroll-mt-20 px-5 py-16 sm:px-6 sm:py-20"
-    >
+    <section id="curriculum" className="scroll-mt-20">
       <div className="flex flex-wrap items-end justify-between gap-4 border-b border-line pb-5">
         <div>
           <p className="text-[11px] uppercase tracking-[0.2em] text-muted">
             The curriculum
           </p>
-          <h2 className="mt-2 text-2xl font-semibold tracking-tight sm:text-3xl">
-            {coreLessons} lessons, in the order they make sense.
+          <h2 className="mt-2 text-2xl font-semibold tracking-tight sm:text-[28px]">
+            {stats.lessons} steps, in the order they make sense.
           </h2>
         </div>
         <div className="flex items-center gap-3 text-[12px] text-muted">
-          <span className="font-mono">{`${solvedCount}/${totalCount}`}</span>
+          <span className="font-mono">
+            {solvedCount}/{stats.exercises}
+          </span>
           <span className="h-1 w-24 overflow-hidden rounded-full bg-line">
             <span
               className="block h-full rounded-full bg-accent transition-[width] duration-500"
@@ -56,10 +60,15 @@ export function Curriculum() {
         </div>
       </div>
 
-      <div className="mt-2">
-        {MODULES.filter((module) => module.id !== "projects").map((module, moduleIndex) => {
-          const lessons = lessonsInModule(module.id);
-          const stats = moduleStats(module.id);
+      <div>
+        {topic.modules.map((module, moduleIndex) => {
+          const lessons = topic.lessons.filter((lesson) => lesson.module === module.id);
+          if (lessons.length === 0) return null;
+
+          const exerciseCount = lessons.reduce(
+            (total, lesson) => total + lesson.exercises.length,
+            0,
+          );
 
           return (
             <div
@@ -73,27 +82,36 @@ export function Curriculum() {
                 <h3 className="mt-1 text-[15px] font-semibold">{module.label}</h3>
                 <p className="mt-1 text-[13px] leading-6 text-muted">{module.blurb}</p>
                 <p className="mt-3 text-[11px] uppercase tracking-[0.14em] text-muted">
-                  {stats.lessons} lessons · {stats.exercises} exercises
+                  {lessons.length} {lessons.length === 1 ? "lesson" : "lessons"} ·{" "}
+                  {exerciseCount} {exerciseCount === 1 ? "exercise" : "exercises"}
                 </p>
               </div>
 
               <ol className="-my-1">
                 {lessons.map((lesson) => {
                   const done = isLessonDone(lesson);
+                  const index =
+                    topic.lessons.findIndex((item) => item.slug === lesson.slug) + 1;
+
                   return (
                     <li key={lesson.slug}>
                       <Link
-                        href={`/learn/${lesson.slug}`}
+                        href={`/topics/${topic.slug}/${lesson.slug}`}
                         className="group flex items-start gap-3 rounded-lg px-2 py-3 transition-colors hover:bg-surface sm:gap-4"
                       >
                         <span className="pt-0.5 font-mono text-[11px] text-muted">
-                          {String(lessonIndex(lesson.slug) + 1).padStart(2, "0")}
+                          {String(index).padStart(2, "0")}
                         </span>
                         <span className="min-w-0 flex-1">
                           <span className="flex items-center gap-2">
                             <span className="text-[14.5px] font-medium leading-snug transition-colors group-hover:text-accent">
                               {lesson.title}
                             </span>
+                            {lesson.module === "projects" ? (
+                              <span className="rounded-full bg-accent-soft px-2 py-0.5 text-[10px] font-medium text-accent">
+                                project
+                              </span>
+                            ) : null}
                           </span>
                           <span className="mt-0.5 line-clamp-1 block text-[13px] text-muted">
                             {lesson.summary}
@@ -118,21 +136,14 @@ export function Curriculum() {
         })}
       </div>
 
-      <div className="mt-6 flex flex-wrap items-center justify-between gap-3 text-[12px] text-muted">
-        <p>
-          {coreLessons} lessons plus {allLessons.length - coreLessons} projects. Every exercise
-          is checked in your browser and saved to this browser only.
-        </p>
-        <button
-          type="button"
-          onClick={() => {
-            if (window.confirm("Reset all saved progress in this browser?")) reset();
-          }}
-          className="underline decoration-line-strong underline-offset-4 transition-colors hover:text-bad"
-        >
-          Reset progress
-        </button>
-      </div>
+      <p className="mt-6 text-[12px] text-muted">
+        {stats.coreLessons} {stats.coreLessons === 1 ? "lesson" : "lessons"}
+        {stats.projects > 0
+          ? ` plus ${stats.projects} ${stats.projects === 1 ? "project" : "projects"}`
+          : ""}
+        , {stats.exercises} checked {stats.exercises === 1 ? "exercise" : "exercises"}.
+        Every check runs in your browser.
+      </p>
     </section>
   );
 }

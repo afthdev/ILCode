@@ -1,64 +1,84 @@
-# vanilla.js
+# ILCode
 
-A zero-to-hero JavaScript course that runs entirely in the browser. Nineteen
-lessons, thirty auto-checked exercises and four projects — no account, no
-backend, no setup.
+A hands-on coding school that runs in a browser tab. Two topics —
+**JavaScript** and **Git** — with short lessons, a live editor or terminal,
+auto-checked exercises, hints, solutions and progress that never leaves the
+machine. No account, no backend, no setup.
 
-## What is inside
+## Topics
 
-- **Lessons** — variables, types, operators, conditionals, loops, functions,
-  arrays, objects, array methods, DOM, events, forms, closures, classes,
-  modules, error handling, promises, async/await and fetch.
-- **Editor on every page** — a highlighted editor with console output. Pure
-  code runs in a Web Worker that can be terminated on a timeout; code that
-  touches the DOM runs in a sandboxed iframe, and DOM lessons get a rendered
-  preview.
-- **Auto-checked exercises** — every exercise ships tests, three hints and a
-  solution. Tests run inside the sandbox against the names your code declares.
-- **Progress** — solved exercises are kept in `localStorage` under
-  `vanilla-js-progress-v1`. Nothing leaves the browser.
-- **Projects** — to-do list, quiz, weather app and calculator, each split into
-  two verified checkpoints.
+| Topic | Lessons | Checks | Notes |
+| --- | --- | --- | --- |
+| JavaScript | 19 + 4 projects | 30 | editor + sandboxed runner |
+| Git | 9 | 9 | command line only — not GitHub |
+
+The Git topic is deliberately scoped to the `git` command line. GitHub is a
+hosting service built on top of Git; nothing in the topic needs an account or a
+website. The scope is called out on the topic page, the drawer and the landing
+page.
 
 ## Run it
 
 ```bash
 npm install
 npm run dev      # http://localhost:3000
-npm run build    # production build
+npm run build
 ```
 
 ## Layout
 
 ```
 src/
-  app/                     # routes: /, /projects, /learn/[slug]
-  components/              # editor, runner, exercises, lesson shell, header
-  content/                 # all lessons, exercises, tests, hints, solutions
-    basics.ts  functions.ts  browser.ts  advanced.ts  async.ts  projects.ts
+  app/
+    page.tsx                        # landing page
+    topics/[topic]/page.tsx         # topic overview + curriculum
+    topics/[topic]/[lesson]/page.tsx
+  components/
+    Drawer.tsx                      # topic drawer (global, header trigger)
+    SiteHeader.tsx
+    Curriculum.tsx                  # per-topic syllabus list
+    LessonView.tsx
+    ExerciseCard.tsx                # code + command exercise bodies
+    CodeEditor.tsx / RunnerOutput.tsx / Playground.tsx
+    TopicCards.tsx                  # landing topic cards
+  content/
+    topics.ts                       # topic registry + helpers
+    javascript.ts                   # assembles the JavaScript topic
+    git.ts                          # Git lessons
+    basics.ts functions.ts browser.ts advanced.ts async.ts projects.ts
+    types.ts
   lib/
-    sandbox.ts             # iframe harness + postMessage runner
-    progress.tsx           # localStorage store (useSyncExternalStore)
-    highlight.ts           # tiny JS tokenizer for the editor overlay
+    sandbox.ts                      # worker/iframe runner
+    gitCheck.ts                     # command normalisation + matching
+    progress.tsx                    # localStorage store
+    highlight.ts                    # JS + shell tokenizers
 ```
 
-## Adding a lesson
+## How exercises work
 
-Append a `Lesson` to the right file in `src/content/` (see
-`src/content/types.ts`). An exercise needs:
+- **Code exercises** declare which names the tests read. Tests run inside a
+  sandbox; pure code runs in a Web Worker that is terminated after a 7 second
+  timeout, and code that touches the DOM runs in a sandboxed iframe.
+- **Command exercises** (Git) normalise the typed command — whitespace, quotes
+  and a leading `$` do not matter — and compare it against a list of accepted
+  forms. Press Enter or the button to check. This is a drill: no real shell or
+  repository is mutated.
+- **Progress** is stored in `localStorage` under `ilcode-progress-v1`, keyed
+  by exercise id. A lesson is complete when all of its exercises pass.
 
-- `exports` — the identifiers the tests read, e.g. `["makeCounter"]`
-- `tests` — each `code` string runs with `result`, `eq`, `ok`, `throws`,
-  `logs` and `console` in scope
-- `starter`, `hints`, `solution`
+## Adding a topic
 
-`src/content/index.ts` collects everything; the lesson page, curriculum,
-progress totals and navigation pick it up automatically.
+1. Write lessons in `src/content/<topic>.ts` (see `types.ts`).
+2. Export a modules list and a lessons array.
+3. Register the topic in `src/content/topics.ts`.
+
+The drawer, landing page, topic route, lesson route and progress totals are
+generated from that registry.
 
 ## Notes
 
-- `fetch` inside the sandbox is a local mock (`api.example.com`) so lessons work
+- `fetch` in the sandbox is a local mock (`api.example.com`) so lessons work
   offline with the real `Response` shape.
-- The preview under the editor is a static snapshot of the sandbox DOM; clicks
-  are exercised by the checks, not by the preview.
+- The DOM preview under the editor is a static snapshot; interactions are
+  exercised by the checks.
 - Progress is per browser profile. Clearing site data resets it.

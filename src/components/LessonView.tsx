@@ -1,14 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import {
-  MODULES,
-  allLessons,
-  lessonIndex,
-  lessonsInModule,
-  type Block,
-  type Lesson,
-} from "@/content";
+import { getTopic, lessonNeighbours, type Block } from "@/content";
 import { useProgress } from "@/lib/progress";
 import { Inline } from "./Inline";
 import { CodeBlock } from "./CodeBlock";
@@ -32,7 +25,7 @@ function BlockView({ block }: { block: Block }) {
       );
 
     case "code":
-      return <CodeBlock code={block.code} caption={block.caption} />;
+      return <CodeBlock code={block.code} caption={block.caption} lang={block.lang} />;
 
     case "list":
       return block.ordered ? (
@@ -92,35 +85,46 @@ function BlockView({ block }: { block: Block }) {
 }
 
 export function LessonView({
-  lesson,
-  previous,
-  next,
+  topicSlug,
+  lessonSlug,
 }: {
-  lesson: Lesson;
-  previous?: Lesson;
-  next?: Lesson;
+  topicSlug: string;
+  lessonSlug: string;
 }) {
-  const { isLessonDone, solvedCount, totalCount, reset } = useProgress();
-  const currentModule = MODULES.find((item) => item.id === lesson.module);
-  const siblings = lessonsInModule(lesson.module);
-  const number = lessonIndex(lesson.slug) + 1;
+  const { isLessonDone, solvedCount, totalCount } = useProgress();
+  const topic = getTopic(topicSlug);
+  const lesson = topic?.lessons.find((item) => item.slug === lessonSlug);
+
+  if (!topic || !lesson) return null;
+
+  const { previous, next } = lessonNeighbours(topic, lessonSlug);
+  const currentModule = topic.modules.find((item) => item.id === lesson.module);
+  const siblings = topic.lessons.filter((item) => item.module === lesson.module);
+  const number = topic.lessons.findIndex((item) => item.slug === lesson.slug) + 1;
   const done = isLessonDone(lesson);
   const percent = totalCount === 0 ? 0 : Math.round((solvedCount / totalCount) * 100);
 
-  function handleReset() {
-    if (window.confirm("Reset all saved progress in this browser?")) reset();
-  }
+  const href = (slug: string) => `/topics/${topic.slug}/${slug}`;
 
   return (
     <div className="mx-auto max-w-6xl px-5 py-10 sm:px-6 lg:py-14">
       <div className="grid gap-12 lg:grid-cols-[minmax(0,1fr)_232px] lg:gap-14">
         <article className="min-w-0 max-w-[704px]">
           <div className="flex flex-wrap items-center gap-2 text-[11px] text-muted">
-            <Link href="/#curriculum" className="transition-colors hover:text-ink">
-              Curriculum
+            <Link href="/" className="transition-colors hover:text-ink">
+              Home
             </Link>
             <span aria-hidden>/</span>
-            <span className="uppercase tracking-[0.16em]">{currentModule?.label ?? "Lesson"}</span>
+            <Link
+              href={`/topics/${topic.slug}`}
+              className="uppercase tracking-[0.16em] transition-colors hover:text-ink"
+            >
+              {topic.name}
+            </Link>
+            <span aria-hidden>/</span>
+            <span className="uppercase tracking-[0.16em]">
+              {currentModule?.label ?? "Lesson"}
+            </span>
             {lesson.module === "projects" ? (
               <span className="rounded-full bg-accent-soft px-2 py-0.5 font-medium normal-case tracking-normal text-accent">
                 project
@@ -141,7 +145,7 @@ export function LessonView({
           <div className="mt-5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[12px] text-muted">
             <span>
               {lesson.module === "projects" ? "Project" : "Lesson"} {number} of{" "}
-              {allLessons.length}
+              {topic.lessons.length} in {topic.name}
             </span>
             <span aria-hidden>·</span>
             <span>{lesson.minutes} min</span>
@@ -184,7 +188,7 @@ export function LessonView({
           <div className="mt-12 grid gap-3 border-t border-line pt-6 sm:grid-cols-2">
             {previous ? (
               <Link
-                href={`/learn/${previous.slug}`}
+                href={href(previous.slug)}
                 className="group rounded-xl border border-line px-4 py-3 transition-colors hover:border-line-strong"
               >
                 <p className="text-[10px] uppercase tracking-[0.18em] text-muted">Previous</p>
@@ -197,7 +201,7 @@ export function LessonView({
             )}
             {next ? (
               <Link
-                href={`/learn/${next.slug}`}
+                href={href(next.slug)}
                 className="group rounded-xl border border-line px-4 py-3 text-right transition-colors hover:border-line-strong"
               >
                 <p className="text-[10px] uppercase tracking-[0.18em] text-muted">Next</p>
@@ -217,7 +221,7 @@ export function LessonView({
                   Your progress
                 </p>
                 <p className="font-mono text-[11px] text-muted">
-                  {`${solvedCount}/${totalCount}`}
+                  {solvedCount}/{totalCount}
                 </p>
               </div>
               <div
@@ -238,26 +242,25 @@ export function LessonView({
                   ? "Lesson complete. Every exercise is solved."
                   : "Solve every exercise to complete this lesson."}
               </p>
-              <button
-                type="button"
-                onClick={handleReset}
-                className="mt-3 text-[11px] text-muted underline decoration-line-strong underline-offset-4 transition-colors hover:text-bad"
-              >
-                Reset progress
-              </button>
             </div>
 
-            <nav aria-label={`Lessons in ${currentModule?.label ?? "this module"}`}>
-              <p className="text-[10px] uppercase tracking-[0.18em] text-muted">
+            <div>
+              <Link
+                href={`/topics/${topic.slug}`}
+                className="text-[10px] uppercase tracking-[0.18em] text-muted transition-colors hover:text-ink"
+              >
+                {topic.name} syllabus
+              </Link>
+              <p className="mt-3 text-[10px] uppercase tracking-[0.18em] text-muted">
                 {currentModule?.label}
               </p>
-              <ul className="mt-3 space-y-0.5">
+              <ul className="mt-2 space-y-0.5">
                 {siblings.map((sibling) => {
                   const active = sibling.slug === lesson.slug;
                   return (
                     <li key={sibling.slug}>
                       <Link
-                        href={`/learn/${sibling.slug}`}
+                        href={href(sibling.slug)}
                         aria-current={active ? "page" : undefined}
                         className={`flex items-start justify-between gap-2 rounded-md px-2 py-1.5 text-[12.5px] leading-5 transition-colors ${
                           active
@@ -276,7 +279,7 @@ export function LessonView({
                   );
                 })}
               </ul>
-            </nav>
+            </div>
           </div>
         </aside>
       </div>

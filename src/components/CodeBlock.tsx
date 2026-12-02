@@ -1,12 +1,14 @@
-import { highlightJs } from "@/lib/highlight";
+import { highlight } from "@/lib/highlight";
 
 export function CodeBlock({
   code,
   caption,
+  lang = "js",
   flush = false,
 }: {
   code: string;
   caption?: string;
+  lang?: "js" | "sh";
   flush?: boolean;
 }) {
   return (
@@ -23,7 +25,7 @@ export function CodeBlock({
         </figcaption>
       ) : null}
       <pre className="editor-pre scroll-thin overflow-x-auto text-code-ink">
-        <code dangerouslySetInnerHTML={{ __html: highlightJs(code) }} />
+        <code dangerouslySetInnerHTML={{ __html: highlight(code, lang) }} />
       </pre>
     </figure>
   );

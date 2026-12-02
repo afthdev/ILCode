@@ -9,7 +9,7 @@ import {
 } from "react";
 import { allExercises, type Lesson } from "@/content";
 
-const STORAGE_KEY = "vanilla-js-progress-v1";
+const STORAGE_KEY = "ilcode-progress-v1";
 
 type Solved = Record<string, true>;
 

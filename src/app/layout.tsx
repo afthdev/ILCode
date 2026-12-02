@@ -2,12 +2,13 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import "./globals.css";
 import { ProgressProvider } from "@/lib/progress";
+import { DrawerProvider } from "@/components/Drawer";
 import { SiteHeader } from "@/components/SiteHeader";
 
 export const metadata: Metadata = {
-  title: "Vanilla.js — Learn JavaScript in the browser",
+  title: "ILCode — learn to code in the browser",
   description:
-    "A zero-to-hero JavaScript course: short lessons, a real code editor, auto-checked exercises and four projects. No setup, no accounts.",
+    "Short, hands-on lessons in JavaScript and Git. A real editor, a terminal and checks that tell you when it is right. No setup, no account.",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
@@ -15,19 +16,29 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="en" className="h-full">
       <body className="flex min-h-full flex-col">
         <ProgressProvider>
-          <SiteHeader />
-          <main className="flex-1">{children}</main>
-          <footer className="mt-20 border-t border-line">
-            <div className="mx-auto flex max-w-6xl flex-col gap-2 px-6 py-10 text-sm text-muted sm:flex-row sm:items-center sm:justify-between">
-              <p>
-                <span className="font-mono text-ink">vanilla.js</span> — a course
-                with no build step and no account.
-              </p>
-              <Link href="/" className="transition-colors hover:text-ink">
-                Back to the curriculum
-              </Link>
-            </div>
-          </footer>
+          <DrawerProvider>
+            <SiteHeader />
+            <main className="flex-1">{children}</main>
+            <footer className="mt-20 border-t border-line">
+              <div className="mx-auto flex max-w-6xl flex-col gap-4 px-5 py-10 sm:flex-row sm:items-center sm:justify-between sm:px-6">
+                <p className="text-sm text-muted">
+                  <span className="font-mono text-ink">ILCode</span> — learn to code
+                  in the browser. Progress stays on this device.
+                </p>
+                <nav className="flex items-center gap-5 text-sm text-muted" aria-label="Topics">
+                  <Link href="/topics/javascript" className="transition-colors hover:text-ink">
+                    JavaScript
+                  </Link>
+                  <Link href="/topics/git" className="transition-colors hover:text-ink">
+                    Git
+                  </Link>
+                  <Link href="/" className="transition-colors hover:text-ink">
+                    Home
+                  </Link>
+                </nav>
+              </div>
+            </footer>
+          </DrawerProvider>
         </ProgressProvider>
       </body>
     </html>

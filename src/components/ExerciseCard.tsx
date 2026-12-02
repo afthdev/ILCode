@@ -7,7 +7,8 @@ import { Inline, Paragraphs } from "./Inline";
 import { CodeBlock } from "./CodeBlock";
 import { useProgress } from "@/lib/progress";
 import { runCode, type RunOutcome } from "@/lib/sandbox";
-import type { Exercise } from "@/content";
+import { commandMatches } from "@/lib/gitCheck";
+import { isCodeExercise, type Exercise } from "@/content";
 
 type Mode = "run" | "check";
 
@@ -15,29 +16,40 @@ export function ExerciseCard({ exercise, index }: { exercise: Exercise; index: n
   const { isSolved, markSolved } = useProgress();
   const solved = isSolved(exercise.id);
 
-  const [code, setCode] = useState(exercise.starter);
+  const codeExercise = isCodeExercise(exercise) ? exercise : null;
+  const commandExercise = isCodeExercise(exercise) ? null : exercise;
+
+  const [source, setSource] = useState(codeExercise?.starter ?? "");
+  const [command, setCommand] = useState("");
   const [outcome, setOutcome] = useState<RunOutcome | null>(null);
   const [running, setRunning] = useState(false);
   const [mode, setMode] = useState<Mode>("check");
+  const [attempt, setAttempt] = useState<string | null>(null);
+  const [commandStatus, setCommandStatus] = useState<"pass" | "fail" | null>(null);
+  const [commandFeedback, setCommandFeedback] = useState<string | null>(null);
   const [hintCount, setHintCount] = useState(0);
   const [showSolution, setShowSolution] = useState(false);
   const [copied, setCopied] = useState(false);
 
-  const starterLines = exercise.starter.split("\n").length;
-  const editorHeight = Math.min(420, Math.max(190, starterLines * 22 + 28));
+  const editorHeight = codeExercise
+    ? Math.min(420, Math.max(190, codeExercise.starter.split("\n").length * 22 + 28))
+    : 0;
+
   const allPassed =
+    Boolean(codeExercise) &&
     !!outcome &&
     !outcome.error &&
-    outcome.results.length === exercise.tests.length &&
+    outcome.results.length === (codeExercise?.tests.length ?? 0) &&
     outcome.results.every((result) => result.pass);
 
   async function execute(kind: Mode) {
+    if (!codeExercise) return;
     setRunning(true);
     setMode(kind);
     const result = await runCode({
-      code,
-      exports: exercise.exports,
-      tests: kind === "check" ? exercise.tests : [],
+      code: source,
+      exports: codeExercise.exports,
+      tests: kind === "check" ? codeExercise.tests : [],
     });
     setOutcome(result);
     setRunning(false);
@@ -45,10 +57,34 @@ export function ExerciseCard({ exercise, index }: { exercise: Exercise; index: n
     if (
       kind === "check" &&
       !result.error &&
-      result.results.length === exercise.tests.length &&
+      result.results.length === codeExercise.tests.length &&
       result.results.every((test) => test.pass)
     ) {
       markSolved(exercise.id);
+    }
+  }
+
+  function checkCommand() {
+    if (!commandExercise) return;
+    const value = command.trim();
+
+    if (!value) {
+      setAttempt("");
+      setCommandStatus("fail");
+      setCommandFeedback("Type a command first.");
+      return;
+    }
+
+    setAttempt(value);
+
+    if (commandMatches(value, commandExercise.accept)) {
+      setCommandStatus("pass");
+      setCommandFeedback(null);
+      setCommand("");
+      markSolved(exercise.id);
+    } else {
+      setCommandStatus("fail");
+      setCommandFeedback("Not quite — check the command and its flags.");
     }
   }
 
@@ -58,9 +94,38 @@ export function ExerciseCard({ exercise, index }: { exercise: Exercise; index: n
       setCopied(true);
       setTimeout(() => setCopied(false), 1600);
     } catch {
-      // clipboard can be blocked; the code is visible anyway
+      // clipboard can be blocked; the solution is visible anyway
     }
   }
+
+  function useSolution() {
+    if (codeExercise) {
+      setSource(exercise.solution);
+    } else {
+      setCommand(exercise.solution);
+    }
+  }
+
+  const hintButton = (
+    <button
+      type="button"
+      onClick={() => setHintCount((count) => Math.min(count + 1, exercise.hints.length))}
+      disabled={hintCount >= exercise.hints.length}
+      className="rounded-md px-2.5 py-1 text-xs text-muted transition-colors hover:text-ink disabled:opacity-40"
+    >
+      Hint {hintCount}/{exercise.hints.length}
+    </button>
+  );
+
+  const solutionButton = (
+    <button
+      type="button"
+      onClick={() => setShowSolution((value) => !value)}
+      className="rounded-md px-2.5 py-1 text-xs text-muted transition-colors hover:text-ink"
+    >
+      {showSolution ? "Hide solution" : "Solution"}
+    </button>
+  );
 
   return (
     <section
@@ -89,70 +154,124 @@ export function ExerciseCard({ exercise, index }: { exercise: Exercise; index: n
           <Paragraphs text={exercise.task} />
         </div>
 
-        <div className="mt-4 overflow-hidden rounded-xl border border-line-strong/70 bg-code">
-          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line bg-surface px-3 py-2">
-            <span className="font-mono text-[11px] text-muted">exercise.js</span>
-            <div className="flex flex-wrap items-center gap-1.5">
-              <button
-                type="button"
-                onClick={() => setHintCount((count) => Math.min(count + 1, exercise.hints.length))}
-                disabled={hintCount >= exercise.hints.length}
-                className="rounded-md px-2.5 py-1 text-xs text-muted transition-colors hover:text-ink disabled:opacity-40"
-              >
-                Hint {hintCount}/{exercise.hints.length}
-              </button>
-              <button
-                type="button"
-                onClick={() => setShowSolution((value) => !value)}
-                className="rounded-md px-2.5 py-1 text-xs text-muted transition-colors hover:text-ink"
-              >
-                {showSolution ? "Hide solution" : "Solution"}
-              </button>
-              <button
-                type="button"
-                onClick={() => execute("run")}
-                disabled={running}
-                className="rounded-md border border-line-strong bg-surface px-2.5 py-1 text-xs text-ink transition-colors hover:border-ink disabled:opacity-50"
-              >
-                Run
-              </button>
-              <button
-                type="button"
-                onClick={() => execute("check")}
-                disabled={running}
-                className="rounded-md bg-ink px-3 py-1 text-xs font-medium text-paper transition-colors hover:bg-accent disabled:opacity-60"
-              >
-                {running && mode === "check" ? "Checking…" : "Check answer"}
-              </button>
+        {commandExercise ? (
+          <div className="mt-4 overflow-hidden rounded-xl border border-line-strong/70 bg-code">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line bg-surface px-3 py-2">
+              <span className="font-mono text-[11px] text-muted">terminal</span>
+              <div className="flex flex-wrap items-center gap-1.5">
+                {hintButton}
+                {solutionButton}
+                <button
+                  type="button"
+                  onClick={checkCommand}
+                  className="rounded-md bg-ink px-3 py-1 text-xs font-medium text-paper transition-colors hover:bg-accent"
+                >
+                  Check answer
+                </button>
+              </div>
+            </div>
+
+            <div className="px-4 py-4 font-mono text-[13px] leading-6">
+              {attempt !== null ? (
+                <p className="text-white/40">
+                  <span className="mr-1 text-[#a9c7a0]">$</span>
+                  {attempt}
+                </p>
+              ) : null}
+
+              {commandStatus === "pass" ? (
+                <div className="mb-2">
+                  <p className="text-[#a9c7a0]">✓ command accepted</p>
+                  {commandExercise.result ? (
+                    <pre className="mt-1 whitespace-pre-wrap text-white/50">
+                      {commandExercise.result}
+                    </pre>
+                  ) : null}
+                </div>
+              ) : null}
+
+              {commandStatus === "fail" ? (
+                <p className="mb-2 text-[#e8a396]">{commandFeedback}</p>
+              ) : null}
+
+              <div className="flex items-center gap-2">
+                <label htmlFor={`${exercise.id}-command`} className="text-[#a9c7a0]">
+                  $
+                </label>
+                <input
+                  id={`${exercise.id}-command`}
+                  value={command}
+                  onChange={(event) => setCommand(event.target.value)}
+                  onKeyDown={(event) => {
+                    if (event.key === "Enter") {
+                      event.preventDefault();
+                      checkCommand();
+                    }
+                  }}
+                  placeholder="type a command"
+                  autoComplete="off"
+                  autoCapitalize="off"
+                  autoCorrect="off"
+                  spellCheck={false}
+                  className="min-w-0 flex-1 bg-transparent font-mono text-[13px] text-code-ink outline-none placeholder:text-white/25"
+                />
+                <kbd className="hidden rounded border border-white/15 px-1.5 py-0.5 text-[10px] text-white/30 sm:block">
+                  ↵
+                </kbd>
+              </div>
             </div>
           </div>
+        ) : (
+          <div className="mt-4 overflow-hidden rounded-xl border border-line-strong/70 bg-code">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line bg-surface px-3 py-2">
+              <span className="font-mono text-[11px] text-muted">exercise.js</span>
+              <div className="flex flex-wrap items-center gap-1.5">
+                {hintButton}
+                {solutionButton}
+                <button
+                  type="button"
+                  onClick={() => execute("run")}
+                  disabled={running}
+                  className="rounded-md border border-line-strong bg-surface px-2.5 py-1 text-xs text-ink transition-colors hover:border-ink disabled:opacity-50"
+                >
+                  Run
+                </button>
+                <button
+                  type="button"
+                  onClick={() => execute("check")}
+                  disabled={running}
+                  className="rounded-md bg-ink px-3 py-1 text-xs font-medium text-paper transition-colors hover:bg-accent disabled:opacity-60"
+                >
+                  {running && mode === "check" ? "Checking…" : "Check answer"}
+                </button>
+              </div>
+            </div>
 
-          <CodeEditor
-            value={code}
-            onChange={setCode}
-            height={editorHeight}
-            label={`Editor for ${exercise.title}`}
-          />
-          <RunnerOutput
-            outcome={outcome}
-            running={running}
-            emptyHint="console · run your code or check the answer"
-          />
-        </div>
+            <CodeEditor
+              value={source}
+              onChange={setSource}
+              height={editorHeight}
+              label={`Editor for ${exercise.title}`}
+            />
+            <RunnerOutput
+              outcome={outcome}
+              running={running}
+              emptyHint="console · run your code or check the answer"
+            />
+          </div>
+        )}
 
-        {outcome && !outcome.error && outcome.results.length > 0 ? (
+        {codeExercise && outcome && !outcome.error && outcome.results.length > 0 ? (
           <div className="mt-3">
             <ul className="space-y-1.5">
-              {exercise.tests.map((test) => {
+              {codeExercise.tests.map((test) => {
                 const result = outcome.results.find((item) => item.id === test.id);
                 if (!result) return null;
                 return (
                   <li key={test.id} className="flex items-start gap-2.5 text-[13px]">
                     <span
                       className={`mt-0.5 grid h-4 w-4 shrink-0 place-items-center rounded-full text-[10px] ${
-                        result.pass
-                          ? "bg-good-soft text-good"
-                          : "bg-bad-soft text-bad"
+                        result.pass ? "bg-good-soft text-good" : "bg-bad-soft text-bad"
                       }`}
                       aria-hidden
                     >
@@ -178,7 +297,7 @@ export function ExerciseCard({ exercise, index }: { exercise: Exercise; index: n
             >
               {allPassed
                 ? "All checks passed. That one is done."
-                : `${outcome.results.filter((result) => result.pass).length} of ${exercise.tests.length} checks passed — read the messages and try again.`}
+                : `${outcome.results.filter((result) => result.pass).length} of ${codeExercise.tests.length} checks passed — read the messages and try again.`}
             </p>
           </div>
         ) : null}
@@ -215,16 +334,20 @@ export function ExerciseCard({ exercise, index }: { exercise: Exercise; index: n
                 </button>
                 <button
                   type="button"
-                  onClick={() => setCode(exercise.solution)}
+                  onClick={useSolution}
                   className="rounded-md border border-line-strong bg-surface px-2.5 py-1 text-xs text-ink transition-colors hover:border-ink"
                 >
-                  Load into editor
+                  {codeExercise ? "Load into editor" : "Use this command"}
                 </button>
               </div>
             </div>
-            <CodeBlock code={exercise.solution} flush />
+            <CodeBlock
+              code={exercise.solution}
+              lang={codeExercise ? "js" : "sh"}
+              flush
+            />
             <p className="border-t border-line bg-paper px-4 py-2.5 text-[12px] text-muted">
-              Read it once, then close it and write it from memory — that is where the
+              Read it once, then close it and do it from memory — that is where the
               learning sticks.
             </p>
           </div>

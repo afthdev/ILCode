@@ -52,3 +52,33 @@ export function highlightJs(code: string): string {
   if (last < code.length) out += escapeHtml(code.slice(last));
   return out;
 }
+
+const SHELL_TOKEN =
+  /(#[^\n]*)|('(?:\\.|[^'\\\n])*'|"(?:\\.|[^"\\\n])*")|((?<![\w-])--?[a-zA-Z][\w-]*)|(\bgit\b)/g;
+
+/** Shell highlighter for git command examples. */
+export function highlightShell(code: string): string {
+  let out = "";
+  let last = 0;
+
+  for (const match of code.matchAll(SHELL_TOKEN)) {
+    const index = match.index ?? 0;
+    if (index > last) out += escapeHtml(code.slice(last, index));
+
+    const [text, comment, string, flag, git] = match;
+    if (comment) out += `<span class="tok-com">${escapeHtml(text)}</span>`;
+    else if (string) out += `<span class="tok-str">${escapeHtml(text)}</span>`;
+    else if (flag) out += `<span class="tok-num">${escapeHtml(text)}</span>`;
+    else if (git) out += `<span class="tok-key">${escapeHtml(text)}</span>`;
+    else out += escapeHtml(text);
+
+    last = index + text.length;
+  }
+
+  if (last < code.length) out += escapeHtml(code.slice(last));
+  return out;
+}
+
+export function highlight(code: string, lang: "js" | "sh" = "js"): string {
+  return lang === "sh" ? highlightShell(code) : highlightJs(code);
+}

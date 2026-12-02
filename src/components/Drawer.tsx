@@ -1,0 +1,186 @@
+"use client";
+
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { topicStats, topics } from "@/content";
+import { useProgress } from "@/lib/progress";
+
+type DrawerValue = {
+  isOpen: boolean;
+  open: () => void;
+  close: () => void;
+};
+
+const DrawerContext = createContext<DrawerValue | null>(null);
+
+export function DrawerProvider({ children }: { children: React.ReactNode }) {
+  const [isOpen, setIsOpen] = useState(false);
+
+  const open = useCallback(() => setIsOpen(true), []);
+  const close = useCallback(() => setIsOpen(false), []);
+
+  return (
+    <DrawerContext.Provider value={{ isOpen, open, close }}>
+      {children}
+      <TopicsDrawer open={isOpen} onClose={close} />
+    </DrawerContext.Provider>
+  );
+}
+
+export function useDrawer(): DrawerValue {
+  const context = useContext(DrawerContext);
+  if (!context) throw new Error("useDrawer must be used inside DrawerProvider");
+  return context;
+}
+
+function TopicsDrawer({ open, onClose }: { open: boolean; onClose: () => void }) {
+  const pathname = usePathname();
+  const { solved, reset } = useProgress();
+  const closeRef = useRef<HTMLButtonElement>(null);
+  const restoreRef = useRef<HTMLElement | null>(null);
+
+  useEffect(() => {
+    if (!open) return;
+
+    restoreRef.current = document.activeElement as HTMLElement | null;
+    closeRef.current?.focus();
+
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") onClose();
+    };
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    document.addEventListener("keydown", onKeyDown);
+
+    return () => {
+      document.removeEventListener("keydown", onKeyDown);
+      document.body.style.overflow = previousOverflow;
+      restoreRef.current?.focus?.();
+    };
+  }, [open, onClose]);
+
+  if (!open) return null;
+
+  return (
+    <div className="fixed inset-0 z-50">
+      <button
+        type="button"
+        aria-label="Close topics"
+        onClick={onClose}
+        className="drawer-backdrop absolute inset-0 h-full w-full cursor-default bg-ink/30 backdrop-blur-[2px]"
+      />
+
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-label="Topics"
+        className="drawer-panel absolute inset-y-0 left-0 flex w-[86%] max-w-[348px] flex-col border-r border-line bg-paper shadow-[24px_0_60px_-40px_rgba(20,20,18,0.6)]"
+      >
+        <div className="flex items-center justify-between border-b border-line px-4 py-4">
+          <Link href="/" onClick={onClose} className="flex items-center gap-2.5">
+            <span className="grid h-7 w-7 place-items-center rounded-md bg-ink font-mono text-[10px] font-semibold tracking-tight text-paper">
+              IL
+            </span>
+            <span className="font-mono text-[15px] tracking-tight">ILCode</span>
+          </Link>
+          <button
+            ref={closeRef}
+            type="button"
+            onClick={onClose}
+            aria-label="Close topics"
+            className="grid h-8 w-8 place-items-center rounded-full border border-line text-muted transition-colors hover:border-line-strong hover:text-ink"
+          >
+            ✕
+          </button>
+        </div>
+
+        <div className="flex-1 overflow-y-auto px-3 py-5">
+          <p className="px-2 text-[10px] uppercase tracking-[0.2em] text-muted">Topics</p>
+
+          <nav className="mt-2 space-y-1">
+            {topics.map((topic, index) => {
+              const stats = topicStats(topic);
+              const solvedCount = topic.lessons.reduce(
+                (total, lesson) =>
+                  total + lesson.exercises.filter((exercise) => solved[exercise.id]).length,
+                0,
+              );
+              const percent =
+                stats.exercises === 0
+                  ? 0
+                  : Math.round((solvedCount / stats.exercises) * 100);
+              const active = pathname.startsWith(`/topics/${topic.slug}`);
+
+              return (
+                <Link
+                  key={topic.slug}
+                  href={`/topics/${topic.slug}`}
+                  onClick={onClose}
+                  aria-current={active ? "page" : undefined}
+                  className={`group block rounded-xl border px-3 py-3 transition-colors ${
+                    active
+                      ? "border-line-strong bg-surface"
+                      : "border-transparent hover:border-line hover:bg-surface"
+                  }`}
+                >
+                  <div className="flex items-baseline justify-between gap-3">
+                    <div className="flex items-baseline gap-2">
+                      <span className="font-mono text-[10px] text-muted">
+                        {String(index + 1).padStart(2, "0")}
+                      </span>
+                      <span className="text-[14.5px] font-semibold">{topic.name}</span>
+                    </div>
+                    <span className="font-mono text-[10px] text-muted">
+                      {solvedCount}/{stats.exercises}
+                    </span>
+                  </div>
+                  <p className="mt-1 pl-6 text-[12px] leading-5 text-muted">
+                    {topic.tagline}
+                  </p>
+                  <div className="mt-2 ml-6 h-1 overflow-hidden rounded-full bg-line">
+                    <span
+                      className="block h-full rounded-full bg-accent transition-[width] duration-500"
+                      style={{ width: `${percent}%` }}
+                    />
+                  </div>
+                </Link>
+              );
+            })}
+          </nav>
+
+          <div className="mt-6 border-t border-line px-2 pt-4">
+            <p className="text-[12px] leading-5 text-muted">
+              More topics are on the way. Progress is saved in this browser only.
+            </p>
+            <button
+              type="button"
+              onClick={() => {
+                if (window.confirm("Reset all saved progress in this browser?")) reset();
+              }}
+              className="mt-3 text-[11px] text-muted underline decoration-line-strong underline-offset-4 transition-colors hover:text-bad"
+            >
+              Reset progress
+            </button>
+          </div>
+        </div>
+
+        <div className="border-t border-line px-5 py-4">
+          <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-muted">
+            Git topic
+          </p>
+          <p className="mt-1 text-[11.5px] leading-5 text-muted">
+            Command line only — no GitHub account needed.
+          </p>
+        </div>
+      </div>
+    </div>
+  );
+}

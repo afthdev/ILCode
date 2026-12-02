@@ -1,35 +1,44 @@
 export type Block =
   | { kind: "p"; text: string }
   | { kind: "h"; text: string }
-  | { kind: "code"; code: string; caption?: string }
+  | { kind: "code"; code: string; caption?: string; lang?: "js" | "sh" }
   | { kind: "list"; items: string[]; ordered?: boolean }
   | { kind: "note"; tone?: "tip" | "warn"; text: string };
 
 export type Test = { id: string; label: string; code: string };
 
-export type Exercise = {
+export type BaseExercise = {
   id: string;
   title: string;
   task: string;
-  starter: string;
   hints: string[];
   solution: string;
-  /** Names the tests can read from the learner's code. */
+};
+
+/** An exercise the learner solves by writing JavaScript in the editor. */
+export type CodeExercise = BaseExercise & {
+  starter: string;
   exports: string[];
   tests: Test[];
 };
 
-export type ModuleId =
-  | "basics"
-  | "data"
-  | "browser"
-  | "advanced"
-  | "async"
-  | "projects";
+/** An exercise the learner solves by typing a command in the terminal. */
+export type CommandExercise = BaseExercise & {
+  accept: string[];
+  result?: string;
+};
+
+export type Exercise = CodeExercise | CommandExercise;
+
+export function isCodeExercise(exercise: Exercise): exercise is CodeExercise {
+  return "tests" in exercise;
+}
+
+export type Module = { id: string; label: string; blurb: string };
 
 export type Lesson = {
   slug: string;
-  module: ModuleId;
+  module: string;
   title: string;
   summary: string;
   minutes: number;
@@ -38,11 +47,13 @@ export type Lesson = {
   exercises: Exercise[];
 };
 
-export const MODULES: { id: ModuleId; label: string; blurb: string }[] = [
-  { id: "basics", label: "Basics", blurb: "Variables, values and control flow" },
-  { id: "data", label: "Functions & data", blurb: "Functions, arrays, objects" },
-  { id: "browser", label: "The browser", blurb: "DOM, events and forms" },
-  { id: "advanced", label: "Advanced", blurb: "Closures, classes, modules, errors" },
-  { id: "async", label: "Async", blurb: "Promises, async/await, fetch" },
-  { id: "projects", label: "Projects", blurb: "Four small apps, built for real" },
-];
+export type Topic = {
+  slug: string;
+  name: string;
+  kicker: string;
+  tagline: string;
+  description: string;
+  modules: Module[];
+  lessons: Lesson[];
+  note?: string;
+};
