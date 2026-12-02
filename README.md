@@ -73,6 +73,37 @@ PUT  /api/progress   Bearer token, { solved: string[] } -> { ok, count }
 GET  /api/health
 ```
 
+### Deploying the backend to Vercel
+
+The backend is structured for Vercel Node functions:
+
+```
+backend/
+  api/login.js  api/progress.js  api/health.js   # functions
+  lib/handler.js                                 # shared router
+  server.js                                      # local node server
+```
+
+1. Vercel project → Settings → General → **Root Directory**: `backend`.
+2. Framework preset **Other**, no build command, no output directory.
+3. Environment variables:
+   - `SESSION_SECRET` — a long random string.
+   - `FRONTEND_ORIGIN` — comma-separated frontend origins (optional;
+     `localhost:3000` and `*.vercel.app` are allowed by default).
+   - `KV_REST_API_URL` + `KV_REST_API_TOKEN` (or
+     `UPSTASH_REDIS_REST_URL` + `UPSTASH_REDIS_REST_TOKEN`).
+4. Add storage: Vercel → Storage → **Upstash Redis** → Connect, so the KV
+   variables are injected. Without them the function runs in `memory` mode:
+   login works, `GET /api/health` reports `"storage":"memory"`, and writes
+   return 503 instead of pretending to save.
+5. Redeploy, then check `https://<backend>/api/health` for
+   `{"ok":true,"storage":"kv"}`.
+
+The frontend points at the hosted backend through `.env.production`
+(`NEXT_PUBLIC_API_URL=https://il-code-9cz1.vercel.app`). Local development
+keeps using `http://localhost:4000`; see `.env.example`. On Vercel you can set
+the same variable in the frontend project's environment settings instead.
+
 Configuration (optional):
 
 | Where | Variable | Default |

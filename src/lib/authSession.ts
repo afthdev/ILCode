@@ -1,6 +1,6 @@
 const STORAGE_KEY = "ilcode-auth-v1";
 
-export type Session = { token: string; username: string };
+export type Session = { token: string; username: string; storage?: string };
 
 let snapshot: Session | null = null;
 let loaded = false;
@@ -22,6 +22,10 @@ function read(): Session | null {
       return {
         token: (parsed as Session).token,
         username: (parsed as Session).username,
+        storage:
+          typeof (parsed as Session).storage === "string"
+            ? (parsed as Session).storage
+            : undefined,
       };
     }
     return null;

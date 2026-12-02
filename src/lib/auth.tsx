@@ -19,6 +19,7 @@ import { mergeRemoteSolved } from "./progress";
 
 type AuthValue = {
   user: { username: string } | null;
+  storage: string | null;
   isLoginOpen: boolean;
   openLogin: () => void;
   closeLogin: () => void;
@@ -64,7 +65,11 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   const login = useCallback(async (username: string, password: string) => {
     const result = await apiLogin(username, password);
-    storeSession({ token: result.token, username: result.user.username });
+    storeSession({
+      token: result.token,
+      username: result.user.username,
+      storage: result.storage,
+    });
     mergeRemoteSolved(result.solved);
     setLoginOpen(false);
   }, []);
@@ -77,6 +82,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     <AuthContext.Provider
       value={{
         user: session ? { username: session.username } : null,
+        storage: session?.storage ?? null,
         isLoginOpen,
         openLogin,
         closeLogin,

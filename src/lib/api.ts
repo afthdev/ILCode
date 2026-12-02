@@ -47,6 +47,7 @@ export type LoginResult = {
   token: string;
   user: { username: string };
   solved: string[];
+  storage?: string;
 };
 
 export function login(username: string, password: string): Promise<LoginResult> {

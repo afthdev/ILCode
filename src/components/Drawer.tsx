@@ -45,7 +45,7 @@ export function useDrawer(): DrawerValue {
 function TopicsDrawer({ open, onClose }: { open: boolean; onClose: () => void }) {
   const pathname = usePathname();
   const { solved, reset } = useProgress();
-  const { user, openLogin, logout } = useAuth();
+  const { user, storage, openLogin, logout } = useAuth();
   const closeRef = useRef<HTMLButtonElement>(null);
   const restoreRef = useRef<HTMLElement | null>(null);
 
@@ -183,8 +183,14 @@ function TopicsDrawer({ open, onClose }: { open: boolean; onClose: () => void })
                   Signed in as{" "}
                   <span className="font-medium text-ink">{user.username}</span>
                 </p>
-                <p className="mt-1 text-[11px] leading-5 text-muted">
-                  Progress syncs to the backend.
+                <p
+                  className={`mt-1 text-[11px] leading-5 ${
+                    storage === "memory" ? "text-amber" : "text-muted"
+                  }`}
+                >
+                  {storage === "memory"
+                    ? "Backend storage is not configured — progress stays in this browser."
+                    : "Progress syncs to the backend."}
                 </p>
                 <button
                   type="button"
