@@ -57,8 +57,10 @@ export function login(username: string, password: string): Promise<LoginResult> 
   });
 }
 
-export function fetchProgress(token: string): Promise<{ solved: string[] }> {
-  return request<{ solved: string[] }>("/api/progress", {
+export function fetchProgress(
+  token: string,
+): Promise<{ solved: string[]; storage?: string }> {
+  return request<{ solved: string[]; storage?: string }>("/api/progress", {
     headers: { Authorization: `Bearer ${token}` },
   });
 }

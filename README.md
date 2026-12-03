@@ -26,8 +26,13 @@ npm install
 npm run dev            # http://localhost:3000
 
 # terminal 2 — backend
-npm run backend:dev    # http://localhost:4000
+cp backend/.env.example backend/.env   # once; add KV vars for sync
+npm run backend:dev                   # http://localhost:4000
 ```
+
+`backend/.env` is gitignored and loaded by the backend scripts. The same
+variables must be added in the Vercel project settings — the file itself is
+never deployed.
 
 `npm run backend` runs it once without `--watch`. The backend has **zero
 dependencies** (Node built-ins only), so there is nothing to `npm install`
@@ -93,7 +98,9 @@ backend/
    - `KV_REST_API_URL` + `KV_REST_API_TOKEN` (or
      `UPSTASH_REDIS_REST_URL` + `UPSTASH_REDIS_REST_TOKEN`).
 4. Add storage: Vercel → Storage → **Upstash Redis** → Connect, so the KV
-   variables are injected. Without them the function runs in `memory` mode:
+   variables are injected (`KV_REST_API_URL`, `KV_REST_API_TOKEN`, or the
+   `UPSTASH_REDIS_REST_*` pair). If you add them by hand, **redeploy** so the
+   functions receive them. Without them the function runs in `memory` mode:
    login works, `GET /api/health` reports `"storage":"memory"`, and writes
    return 503 instead of pretending to save.
 5. Redeploy, then check `https://<backend>/api/health` for
@@ -112,6 +119,19 @@ Configuration (optional):
 | backend | `FRONTEND_ORIGIN` | `http://localhost:3000,http://127.0.0.1:3000` |
 | backend | `SESSION_SECRET` | dev fallback (set it) |
 | frontend | `NEXT_PUBLIC_API_URL` | `http://localhost:4000` |
+
+Troubleshooting: login works but progress does not stick?
+
+```bash
+curl https://<backend>/api/health
+# {"ok":true,"storage":"memory"}   <- no persistent store
+```
+
+Vercel functions have no writable persistent disk, so `memory` mode refuses
+progress writes (503). Attach **Upstash Redis** (Storage → Marketplace) to the
+project, redeploy, and the health check must report `"storage":"kv"`. Local
+`server.js` uses `file` mode and needs nothing. Existing browser progress is
+merged into the account once writes start working.
 
 Demo-only security: tokens sit in `localStorage`, progress is a plain JSON
 file, there is no rate limiting and no sign-up. Do not expose this backend as-is

@@ -47,8 +47,12 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     let cancelled = false;
 
     fetchProgress(session.token)
-      .then(({ solved }) => {
-        if (!cancelled) mergeRemoteSolved(solved);
+      .then(({ solved, storage }) => {
+        if (cancelled) return;
+        mergeRemoteSolved(solved);
+        if (storage && storage !== session.storage) {
+          storeSession({ ...session, storage });
+        }
       })
       .catch((error: unknown) => {
         if (cancelled) return;

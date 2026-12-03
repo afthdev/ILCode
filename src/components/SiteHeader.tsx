@@ -7,7 +7,7 @@ import { useProgress } from "@/lib/progress";
 
 export function SiteHeader() {
   const { open } = useDrawer();
-  const { user, openLogin } = useAuth();
+  const { user, storage, openLogin } = useAuth();
   const { solvedCount, totalCount } = useProgress();
   const percent = totalCount === 0 ? 0 : Math.round((solvedCount / totalCount) * 100);
 
@@ -24,8 +24,21 @@ export function SiteHeader() {
         <div className="flex items-center gap-2 sm:gap-4">
           {user ? (
             <span className="inline-flex items-center gap-1.5 rounded-full border border-line bg-surface px-2.5 py-1 text-[11.5px] text-muted">
-              <span className="h-1.5 w-1.5 rounded-full bg-good" aria-hidden />
+              <span
+                className={`h-1.5 w-1.5 rounded-full ${
+                  storage === "memory" ? "bg-amber" : "bg-good"
+                }`}
+                aria-hidden
+              />
               {user.username}
+              {storage === "memory" ? (
+                <span
+                  className="rounded-full bg-amber-soft px-1.5 py-0.5 text-[9.5px] font-medium uppercase tracking-[0.08em] text-amber"
+                  title="The backend has no persistent storage configured. Progress stays in this browser."
+                >
+                  no sync
+                </span>
+              ) : null}
             </span>
           ) : (
             <button

@@ -162,7 +162,9 @@ function TopicsDrawer({ open, onClose }: { open: boolean; onClose: () => void })
             <p className="text-[12px] leading-5 text-muted">
               More topics are on the way.{" "}
               {user
-                ? "Progress syncs to your account."
+                ? storage === "memory"
+                  ? "Progress stays in this browser until backend storage is configured."
+                  : "Progress syncs to your account."
                 : "Progress is saved in this browser only."}
             </p>
             <button
