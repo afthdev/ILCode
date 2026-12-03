@@ -12,6 +12,7 @@ import { saveProgress } from "./api";
 import { getActiveToken } from "./authSession";
 
 const STORAGE_KEY = "ilcode-progress-v1";
+const OWNER_KEY = "ilcode-progress-owner-v1";
 
 type Solved = Record<string, true>;
 
@@ -94,6 +95,71 @@ function schedulePush(delay = 350) {
       // backend unreachable: localStorage still holds the progress
     });
   }, delay);
+}
+
+function readOwner(): string | null {
+  try {
+    return window.localStorage.getItem(OWNER_KEY);
+  } catch {
+    return null;
+  }
+}
+
+/** Which account the local progress belongs to. `null` means a guest. */
+export function getProgressOwner(): string | null {
+  return readOwner();
+}
+
+export function setProgressOwner(username: string) {
+  try {
+    window.localStorage.setItem(OWNER_KEY, username);
+  } catch {
+    // ignore
+  }
+}
+
+/** Replaces local progress with the account's canonical set, after a login. */
+export function adoptProgressForLogin(ids: string[], username: string) {
+  const next: Solved = {};
+  for (const id of ids) next[id] = true;
+
+  snapshot = next;
+  try {
+    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+    window.localStorage.setItem(OWNER_KEY, username);
+  } catch {
+    // ignore
+  }
+  listeners.forEach((listener) => listener());
+}
+
+export function getSolvedIds(): string[] {
+  return Object.keys(getSnapshot());
+}
+
+/** Pushes the current progress to the account and waits for the result. */
+export async function flushProgress(): Promise<boolean> {
+  const token = getActiveToken();
+  if (!token) return false;
+
+  try {
+    await saveProgress(token, getSolvedIds());
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/** Drops local progress without touching the account. Used on logout. */
+export function clearLocalProgress() {
+  snapshot = {};
+  try {
+    window.localStorage.removeItem(STORAGE_KEY);
+    window.localStorage.removeItem(OWNER_KEY);
+  } catch {
+    // ignore
+  }
+  listeners.forEach((listener) => listener());
 }
 
 /** Merges progress pulled from the backend with what this browser already has. */

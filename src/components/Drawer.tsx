@@ -196,7 +196,10 @@ function TopicsDrawer({ open, onClose }: { open: boolean; onClose: () => void })
                 </p>
                 <button
                   type="button"
-                  onClick={logout}
+                  onClick={() => {
+                    void logout();
+                    onClose();
+                  }}
                   className="mt-2 text-[11px] text-muted underline decoration-line-strong underline-offset-4 transition-colors hover:text-ink"
                 >
                   Log out

@@ -15,7 +15,15 @@ import {
   setActiveToken,
   storeSession,
 } from "./authSession";
-import { mergeRemoteSolved } from "./progress";
+import {
+  adoptProgressForLogin,
+  clearLocalProgress,
+  flushProgress,
+  getProgressOwner,
+  getSolvedIds,
+  mergeRemoteSolved,
+  setProgressOwner,
+} from "./progress";
 
 type AuthValue = {
   user: { username: string } | null;
@@ -24,7 +32,7 @@ type AuthValue = {
   openLogin: () => void;
   closeLogin: () => void;
   login: (username: string, password: string) => Promise<void>;
-  logout: () => void;
+  logout: () => Promise<void>;
 };
 
 const AuthContext = createContext<AuthValue | null>(null);
@@ -44,11 +52,19 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     }
 
     setActiveToken(session.token);
+
+    const owner = getProgressOwner();
+    if (owner && owner !== session.username) {
+      // Left-over progress from another account must never leak into this one.
+      clearLocalProgress();
+    }
+
     let cancelled = false;
 
     fetchProgress(session.token)
       .then(({ solved, storage }) => {
         if (cancelled) return;
+        setProgressOwner(session.username);
         mergeRemoteSolved(solved);
         if (storage && storage !== session.storage) {
           storeSession({ ...session, storage });
@@ -69,17 +85,32 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   const login = useCallback(async (username: string, password: string) => {
     const result = await apiLogin(username, password);
+    const account = result.user.username;
+
+    // Guest progress (or this same account's cache) is merged into the
+    // account. Progress owned by another account is ignored.
+    const owner = getProgressOwner();
+    const local = owner && owner !== account ? [] : getSolvedIds();
+    const merged = [...new Set([...local, ...result.solved])];
+
+    setActiveToken(result.token);
     storeSession({
       token: result.token,
-      username: result.user.username,
+      username: account,
       storage: result.storage,
     });
-    mergeRemoteSolved(result.solved);
+    adoptProgressForLogin(merged, account);
+
+    // Push the merged set before the dialog closes; later solves are debounced.
+    await flushProgress();
     setLoginOpen(false);
   }, []);
 
-  const logout = useCallback(() => {
+  const logout = useCallback(async () => {
+    // Sync this session's progress to the account before dropping it locally.
+    await flushProgress();
     clearSession();
+    clearLocalProgress();
   }, []);
 
   return (

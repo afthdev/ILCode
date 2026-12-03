@@ -64,8 +64,14 @@ How it works:
 - On login, backend progress is **merged** with what this browser already has
   (union of solved exercise ids) and the union is pushed back. Nothing is lost.
 - Solving an exercise while signed in pushes a debounced update (~350ms).
-- Logging out keeps local progress; resetting progress clears the account's
-  saved list too on the next push.
+- Local progress is tagged with the account it belongs to
+  (`ilcode-progress-owner-v1`). On login, guest (or same-account) progress is
+  merged with the server, pushed, then adopted as the account view; progress
+  owned by a different account is ignored.
+- On logout the current progress is flushed to the account **first**, then the
+  local progress and owner tag are cleared. The next account starts clean, and
+  the logged-out account keeps everything on the server.
+- Resetting progress (drawer) clears the account's list on the next push.
 - If the backend is down, lessons and local progress still work. Login shows
   "Cannot reach the backend".
 
