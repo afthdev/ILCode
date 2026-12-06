@@ -46,6 +46,7 @@ function TopicsDrawer({ open, onClose }: { open: boolean; onClose: () => void })
   const pathname = usePathname();
   const { solved, reset } = useProgress();
   const { user, storage, openLogin, logout } = useAuth();
+  const [confirmingReset, setConfirmingReset] = useState(false);
   const closeRef = useRef<HTMLButtonElement>(null);
   const restoreRef = useRef<HTMLElement | null>(null);
 
@@ -77,7 +78,7 @@ function TopicsDrawer({ open, onClose }: { open: boolean; onClose: () => void })
         type="button"
         aria-label="Close topics"
         onClick={onClose}
-        className="drawer-backdrop absolute inset-0 h-full w-full cursor-default bg-ink/30 backdrop-blur-[2px]"
+        className="drawer-backdrop absolute inset-0 h-full w-full cursor-default bg-black/35 backdrop-blur-[2px] dark:bg-black/60"
       />
 
       <div
@@ -159,7 +160,23 @@ function TopicsDrawer({ open, onClose }: { open: boolean; onClose: () => void })
           </nav>
 
           <div className="mt-6 border-t border-line px-2 pt-4">
-            <p className="text-[12px] leading-5 text-muted">
+            <Link
+              href="/settings"
+              onClick={onClose}
+              aria-current={pathname === "/settings" ? "page" : undefined}
+              className={`flex items-center justify-between rounded-xl border px-3 py-2.5 text-[13px] font-medium transition-colors ${
+                pathname === "/settings"
+                  ? "border-line-strong bg-surface text-ink"
+                  : "border-line bg-surface/60 text-ink hover:border-line-strong hover:bg-surface"
+              }`}
+            >
+              <span>Settings &amp; appearance</span>
+              <span className="text-muted" aria-hidden>
+                →
+              </span>
+            </Link>
+
+            <p className="mt-4 text-[12px] leading-5 text-muted">
               More topics are on the way.{" "}
               {user
                 ? storage === "memory"
@@ -167,15 +184,36 @@ function TopicsDrawer({ open, onClose }: { open: boolean; onClose: () => void })
                   : "Progress syncs to your account."
                 : "Progress is saved in this browser only."}
             </p>
-            <button
-              type="button"
-              onClick={() => {
-                if (window.confirm("Reset all saved progress in this browser?")) reset();
-              }}
-              className="mt-3 text-[11px] text-muted underline decoration-line-strong underline-offset-4 transition-colors hover:text-bad"
-            >
-              Reset progress
-            </button>
+            {confirmingReset ? (
+              <div className="mt-3 flex flex-wrap items-center gap-2 text-[11px]">
+                <span className="text-muted">Reset all saved progress?</span>
+                <button
+                  type="button"
+                  onClick={() => {
+                    reset();
+                    setConfirmingReset(false);
+                  }}
+                  className="rounded-md bg-bad-soft px-2 py-0.5 font-medium text-bad transition-opacity hover:opacity-85"
+                >
+                  Confirm
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setConfirmingReset(false)}
+                  className="text-muted underline decoration-line-strong underline-offset-4 hover:text-ink"
+                >
+                  Cancel
+                </button>
+              </div>
+            ) : (
+              <button
+                type="button"
+                onClick={() => setConfirmingReset(true)}
+                className="mt-3 text-[11px] text-muted underline decoration-line-strong underline-offset-4 transition-colors hover:text-bad"
+              >
+                Reset progress
+              </button>
+            )}
           </div>
 
           <div className="mt-4 space-y-4 border-t border-line px-2 pt-4">

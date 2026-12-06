@@ -1,5 +1,7 @@
 @import "tailwindcss";
 
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
 @theme {
   --color-paper: #f6f5f1;
   --color-surface: #fffefb;
@@ -25,6 +27,35 @@
     Consolas, monospace;
 }
 
+:root {
+  color-scheme: light;
+  --color-selection: #dce5dc;
+  --color-dot: rgba(26, 26, 24, 0.07);
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --color-paper: #141412;
+  --color-surface: #1c1c19;
+  --color-ink: #eeece4;
+  --color-muted: #9d9a90;
+  --color-line: #2b2b27;
+  --color-line-strong: #3e3e38;
+  --color-accent: #77a68b;
+  --color-accent-hover: #8bb89e;
+  --color-accent-soft: #1f2c24;
+  --color-good: #6eb892;
+  --color-good-soft: #1a2b22;
+  --color-bad: #e68678;
+  --color-bad-soft: #311c1a;
+  --color-amber: #dfb060;
+  --color-amber-soft: #2f2617;
+  --color-code: #0e0f0d;
+  --color-code-ink: #e9e7df;
+  --color-selection: #2c4034;
+  --color-dot: rgba(238, 236, 228, 0.07);
+}
+
 @layer base {
   html {
     scroll-behavior: smooth;
@@ -39,7 +70,7 @@
   }
 
   ::selection {
-    background: #dce5dc;
+    background: var(--color-selection);
     color: var(--color-ink);
   }
 
@@ -53,7 +84,7 @@
   .dots {
     background-image: radial-gradient(
       circle at 1px 1px,
-      rgba(26, 26, 24, 0.07) 1px,
+      var(--color-dot) 1px,
       transparent 0
     );
     background-size: 22px 22px;

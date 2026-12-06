@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import "./globals.css";
+import { ThemeProvider } from "@/lib/theme";
 import { ProgressProvider } from "@/lib/progress";
 import { DrawerProvider } from "@/components/Drawer";
 import { AuthProvider } from "@/lib/auth";
@@ -15,39 +16,48 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className="h-full">
+    <html lang="en" data-theme="light" suppressHydrationWarning className="h-full">
+      <head>
+        {/* eslint-disable-next-line @next/next/no-sync-scripts */}
+        <script src="/theme-init.js" />
+      </head>
       <body className="flex min-h-full flex-col">
-        <ProgressProvider>
-          <AuthProvider>
-            <DrawerProvider>
-            <SiteHeader />
-            <main className="flex-1">{children}</main>
-            <footer className="mt-20 border-t border-line">
-              <div className="mx-auto flex max-w-6xl flex-col gap-4 px-5 py-10 sm:flex-row sm:items-center sm:justify-between sm:px-6">
-                <p className="text-sm text-muted">
-                  <span className="font-mono text-ink">ILCode</span> — learn to code
-                  in the browser. Progress stays on this device.
-                </p>
-                <nav className="flex items-center gap-5 text-sm text-muted" aria-label="Topics">
-                  <Link href="/topics/javascript" className="transition-colors hover:text-ink">
-                    JavaScript
-                  </Link>
-                  <Link href="/topics/python" className="transition-colors hover:text-ink">
-                    Python
-                  </Link>
-                  <Link href="/topics/git" className="transition-colors hover:text-ink">
-                    Git
-                  </Link>
-                  <Link href="/" className="transition-colors hover:text-ink">
-                    Home
-                  </Link>
-                </nav>
-              </div>
-            </footer>
-            </DrawerProvider>
-            <LoginDialog />
-          </AuthProvider>
-        </ProgressProvider>
+        <ThemeProvider>
+          <ProgressProvider>
+            <AuthProvider>
+              <DrawerProvider>
+                <SiteHeader />
+                <main className="flex-1">{children}</main>
+                <footer className="mt-20 border-t border-line">
+                  <div className="mx-auto flex max-w-6xl flex-col gap-4 px-5 py-10 sm:flex-row sm:items-center sm:justify-between sm:px-6">
+                    <p className="text-sm text-muted">
+                      <span className="font-mono text-ink">ILCode</span> — learn to code
+                      in the browser. Progress stays on this device.
+                    </p>
+                    <nav className="flex flex-wrap items-center gap-5 text-sm text-muted" aria-label="Footer">
+                      <Link href="/topics/javascript" className="transition-colors hover:text-ink">
+                        JavaScript
+                      </Link>
+                      <Link href="/topics/python" className="transition-colors hover:text-ink">
+                        Python
+                      </Link>
+                      <Link href="/topics/git" className="transition-colors hover:text-ink">
+                        Git
+                      </Link>
+                      <Link href="/settings" className="transition-colors hover:text-ink">
+                        Settings
+                      </Link>
+                      <Link href="/" className="transition-colors hover:text-ink">
+                        Home
+                      </Link>
+                    </nav>
+                  </div>
+                </footer>
+              </DrawerProvider>
+              <LoginDialog />
+            </AuthProvider>
+          </ProgressProvider>
+        </ThemeProvider>
       </body>
     </html>
   );

@@ -16,7 +16,7 @@ export function CodeBlock({
       className={
         flush
           ? "overflow-hidden bg-code"
-          : "mt-5 overflow-hidden rounded-xl bg-code shadow-[0_18px_40px_-32px_rgba(20,20,18,0.7)]"
+          : "mt-5 overflow-hidden rounded-xl border border-transparent bg-code shadow-[0_18px_40px_-32px_rgba(20,20,18,0.7)] dark:border-white/10"
       }
     >
       {caption ? (

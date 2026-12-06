@@ -61,7 +61,7 @@ export function LoginDialog() {
         type="button"
         aria-label="Close login"
         onClick={closeLogin}
-        className="drawer-backdrop absolute inset-0 h-full w-full cursor-default bg-ink/35 backdrop-blur-[2px]"
+        className="drawer-backdrop absolute inset-0 h-full w-full cursor-default bg-black/35 backdrop-blur-[2px] dark:bg-black/60"
       />
 
       <div
@@ -89,7 +89,7 @@ export function LoginDialog() {
 
         <p className="mt-2 text-[13px] leading-6 text-muted">
           {user
-            ? `You are signed in as ${user.username}. Log out from the topics drawer.`
+            ? `You are signed in as ${user.username}. Manage your account or log out in Settings.`
             : "Sign in to keep your solved exercises on the backend instead of this browser only."}
         </p>
 

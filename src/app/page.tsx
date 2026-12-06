@@ -174,7 +174,7 @@ export default function LandingPage() {
       </section>
 
       <section className="mx-auto max-w-6xl px-5 py-16 sm:px-6 sm:py-20">
-        <div className="overflow-hidden rounded-3xl bg-code px-6 py-12 text-code-ink sm:px-10 sm:py-14">
+        <div className="overflow-hidden rounded-3xl border border-transparent bg-code px-6 py-12 text-code-ink dark:border-white/10 sm:px-10 sm:py-14">
           <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-white/40">
             Start now
           </p>
@@ -188,7 +188,7 @@ export default function LandingPage() {
           <div className="mt-7 flex flex-wrap items-center gap-3">
             <Link
               href="/topics/javascript"
-              className="inline-flex items-center gap-2 rounded-full bg-paper px-5 py-2.5 text-[13.5px] font-medium text-ink transition-colors hover:bg-accent-soft"
+              className="inline-flex items-center gap-2 rounded-full bg-code-ink px-5 py-2.5 text-[13.5px] font-medium text-code transition-colors hover:bg-white"
             >
               Start with JavaScript
               <span aria-hidden>→</span>

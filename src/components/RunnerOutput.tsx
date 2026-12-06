@@ -2,8 +2,9 @@
 
 import type { RunOutcome } from "@/lib/sandbox";
 import type { CodeLang } from "@/content";
+import { useTheme, type ResolvedTheme } from "@/lib/theme";
 
-const PREVIEW_CSS = `
+const PREVIEW_CSS_LIGHT = `
   :root { color-scheme: light; }
   body {
     margin: 0;
@@ -34,13 +35,52 @@ const PREVIEW_CSS = `
     border: 1px solid #d2cec4;
     border-radius: 6px;
     background: #fff;
+    color: #1a1a18;
     font: inherit;
     font-size: 13px;
   }
 `;
 
-function previewDocument(html: string) {
-  return `<!doctype html><html><head><meta charset="utf-8" /><style>${PREVIEW_CSS}</style></head><body>${html}</body></html>`;
+const PREVIEW_CSS_DARK = `
+  :root { color-scheme: dark; }
+  body {
+    margin: 0;
+    padding: 14px 16px;
+    font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+    font-size: 14px;
+    line-height: 1.6;
+    color: #eeece4;
+    background: #1c1c19;
+  }
+  h1, h2, h3 { font-size: 15px; font-weight: 600; margin: 0 0 8px; }
+  p { margin: 6px 0; }
+  ul, ol { margin: 6px 0; padding-left: 20px; }
+  li { margin: 2px 0; }
+  li.done { color: #9d9a90; text-decoration: line-through; }
+  button {
+    margin: 0 6px 6px 0;
+    padding: 4px 12px;
+    border: 1px solid #3e3e38;
+    border-radius: 6px;
+    background: #141412;
+    color: #eeece4;
+    font: inherit;
+    font-size: 13px;
+  }
+  input {
+    padding: 5px 9px;
+    border: 1px solid #3e3e38;
+    border-radius: 6px;
+    background: #141412;
+    color: #eeece4;
+    font: inherit;
+    font-size: 13px;
+  }
+`;
+
+function previewDocument(html: string, theme: ResolvedTheme) {
+  const css = theme === "dark" ? PREVIEW_CSS_DARK : PREVIEW_CSS_LIGHT;
+  return `<!doctype html><html><head><meta charset="utf-8" /><style>${css}</style></head><body>${html}</body></html>`;
 }
 
 type Props = {
@@ -51,6 +91,7 @@ type Props = {
 };
 
 export function RunnerOutput({ outcome, running, emptyHint, lang = "js" }: Props) {
+  const { resolvedTheme } = useTheme();
   const hasLogs = Boolean(outcome?.logs.length);
   const hasPreview = Boolean(outcome?.html && outcome.html.trim().length > 0);
 
@@ -113,7 +154,7 @@ export function RunnerOutput({ outcome, running, emptyHint, lang = "js" }: Props
           <iframe
             title="Rendered output"
             sandbox=""
-            srcDoc={previewDocument(outcome?.html ?? "")}
+            srcDoc={previewDocument(outcome?.html ?? "", resolvedTheme)}
             className="h-44 w-full border-0"
           />
         </div>
