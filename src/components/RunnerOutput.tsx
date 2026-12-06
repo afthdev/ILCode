@@ -1,6 +1,7 @@
 "use client";
 
 import type { RunOutcome } from "@/lib/sandbox";
+import type { CodeLang } from "@/content";
 
 const PREVIEW_CSS = `
   :root { color-scheme: light; }
@@ -46,9 +47,10 @@ type Props = {
   outcome: RunOutcome | null;
   running: boolean;
   emptyHint?: string;
+  lang?: CodeLang;
 };
 
-export function RunnerOutput({ outcome, running, emptyHint }: Props) {
+export function RunnerOutput({ outcome, running, emptyHint, lang = "js" }: Props) {
   const hasLogs = Boolean(outcome?.logs.length);
   const hasPreview = Boolean(outcome?.html && outcome.html.trim().length > 0);
 
@@ -96,7 +98,9 @@ export function RunnerOutput({ outcome, running, emptyHint }: Props) {
               ? "No console output."
               : outcome?.results.length
                 ? "Checks ran — no console output."
-                : "Nothing logged yet — try console.log()."}
+                : lang === "py"
+                  ? "Nothing printed yet — try print()."
+                  : "Nothing logged yet — try console.log()."}
           </p>
         ) : null}
       </div>

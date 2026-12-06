@@ -1,5 +1,6 @@
 import type { Lesson, Topic } from "./types";
 import { javascriptLessons, javascriptModules } from "./javascript";
+import { pythonLessons, pythonModules } from "./python";
 import { gitLessons, gitModules } from "./git";
 
 export const topics: Topic[] = [
@@ -12,6 +13,16 @@ export const topics: Topic[] = [
       "The language of the browser, in the order it makes sense. Short lessons, a live editor on every page, and checks that tell you when you got it right.",
     modules: javascriptModules,
     lessons: javascriptLessons,
+  },
+  {
+    slug: "python",
+    name: "Python",
+    kicker: "Language",
+    tagline: "Zero to Hero: from print() to OOP, generators, and async pipelines.",
+    description:
+      "Python from zero to hero. Clean syntax, data structures, comprehensions, decorators, classes, generators, async/await, and real projects — checked right in your browser.",
+    modules: pythonModules,
+    lessons: pythonLessons,
   },
   {
     slug: "git",

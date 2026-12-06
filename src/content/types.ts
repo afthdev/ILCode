@@ -1,7 +1,9 @@
+export type CodeLang = "js" | "py";
+
 export type Block =
   | { kind: "p"; text: string }
   | { kind: "h"; text: string }
-  | { kind: "code"; code: string; caption?: string; lang?: "js" | "sh" }
+  | { kind: "code"; code: string; caption?: string; lang?: "js" | "sh" | "py" }
   | { kind: "list"; items: string[]; ordered?: boolean }
   | { kind: "note"; tone?: "tip" | "warn"; text: string };
 
@@ -15,8 +17,9 @@ export type BaseExercise = {
   solution: string;
 };
 
-/** An exercise the learner solves by writing JavaScript in the editor. */
+/** An exercise the learner solves by writing JavaScript or Python in the editor. */
 export type CodeExercise = BaseExercise & {
+  lang?: CodeLang;
   starter: string;
   exports: string[];
   tests: Test[];
@@ -43,7 +46,7 @@ export type Lesson = {
   summary: string;
   minutes: number;
   blocks: Block[];
-  playground?: { code: string; caption?: string };
+  playground?: { code: string; caption?: string; lang?: CodeLang };
   exercises: Exercise[];
 };
 

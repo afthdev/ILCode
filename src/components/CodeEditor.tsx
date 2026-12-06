@@ -1,16 +1,24 @@
 "use client";
 
 import { useRef } from "react";
-import { highlightJs } from "@/lib/highlight";
+import { highlight } from "@/lib/highlight";
+import type { CodeLang } from "@/content";
 
 type Props = {
   value: string;
   onChange: (value: string) => void;
   height?: number;
   label?: string;
+  lang?: CodeLang;
 };
 
-export function CodeEditor({ value, onChange, height = 240, label = "Code editor" }: Props) {
+export function CodeEditor({
+  value,
+  onChange,
+  height = 240,
+  label = "Code editor",
+  lang = "js",
+}: Props) {
   const preRef = useRef<HTMLPreElement>(null);
   const areaRef = useRef<HTMLTextAreaElement>(null);
 
@@ -28,11 +36,12 @@ export function CodeEditor({ value, onChange, height = 240, label = "Code editor
     const area = event.currentTarget;
     const start = area.selectionStart;
     const end = area.selectionEnd;
-    const next = value.slice(0, start) + "  " + value.slice(end);
+    const indent = lang === "py" ? "    " : "  ";
+    const next = value.slice(0, start) + indent + value.slice(end);
     onChange(next);
     requestAnimationFrame(() => {
-      area.selectionStart = start + 2;
-      area.selectionEnd = start + 2;
+      area.selectionStart = start + indent.length;
+      area.selectionEnd = start + indent.length;
     });
   }
 
@@ -43,7 +52,7 @@ export function CodeEditor({ value, onChange, height = 240, label = "Code editor
         aria-hidden="true"
         className="editor-pre pointer-events-none absolute inset-0 m-0 overflow-hidden text-code-ink"
       >
-        <code dangerouslySetInnerHTML={{ __html: highlightJs(value + "\n") }} />
+        <code dangerouslySetInnerHTML={{ __html: highlight(value + "\n", lang) }} />
       </pre>
       <textarea
         ref={areaRef}

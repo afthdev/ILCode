@@ -8,7 +8,7 @@ export function TopicCards() {
   const { solved } = useProgress();
 
   return (
-    <div className="mt-10 grid gap-4 sm:grid-cols-2">
+    <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
       {topics.map((topic, index) => {
         const stats = topicStats(topic);
         const solvedCount = topic.lessons.reduce(

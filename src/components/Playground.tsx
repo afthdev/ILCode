@@ -4,20 +4,22 @@ import { useState } from "react";
 import { CodeEditor } from "./CodeEditor";
 import { RunnerOutput } from "./RunnerOutput";
 import { runCode, type RunOutcome } from "@/lib/sandbox";
+import type { CodeLang } from "@/content";
 
 type Props = {
   code: string;
   caption?: string;
+  lang?: CodeLang;
 };
 
-export function Playground({ code: initialCode, caption }: Props) {
+export function Playground({ code: initialCode, caption, lang = "js" }: Props) {
   const [code, setCode] = useState(initialCode);
   const [outcome, setOutcome] = useState<RunOutcome | null>(null);
   const [running, setRunning] = useState(false);
 
   async function run() {
     setRunning(true);
-    const result = await runCode({ code });
+    const result = await runCode({ lang, code });
     setOutcome(result);
     setRunning(false);
   }
@@ -38,7 +40,9 @@ export function Playground({ code: initialCode, caption }: Props) {
 
       <div className="overflow-hidden rounded-xl border border-line-strong/70 bg-code">
         <div className="flex items-center justify-between gap-2 border-b border-line bg-surface px-3 py-2">
-          <span className="font-mono text-[11px] text-muted">main.js</span>
+          <span className="font-mono text-[11px] text-muted">
+            {lang === "py" ? "main.py" : "main.js"}
+          </span>
           <div className="flex items-center gap-1.5">
             <button
               type="button"
@@ -58,8 +62,14 @@ export function Playground({ code: initialCode, caption }: Props) {
           </div>
         </div>
 
-        <CodeEditor value={code} onChange={setCode} height={240} label="Lesson playground" />
-        <RunnerOutput outcome={outcome} running={running} />
+        <CodeEditor
+          value={code}
+          onChange={setCode}
+          height={240}
+          label="Lesson playground"
+          lang={lang}
+        />
+        <RunnerOutput outcome={outcome} running={running} lang={lang} />
       </div>
     </section>
   );

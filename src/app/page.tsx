@@ -24,7 +24,7 @@ const STEPS = [
   },
   {
     title: "Type it yourself",
-    body: "A real editor for JavaScript, a terminal for Git commands. No multiple choice, no copying along.",
+    body: "A real editor for JavaScript and Python, a terminal for Git commands. No multiple choice, no copying along.",
   },
   {
     title: "Check your work",
@@ -46,7 +46,7 @@ export default function LandingPage() {
           <div className="rise min-w-0">
             <p className="inline-flex items-center gap-2 rounded-full border border-line bg-surface px-3 py-1 text-[11px] text-muted">
               <span className="h-1.5 w-1.5 rounded-full bg-accent" aria-hidden />
-              Welcome to ILCode · JavaScript and Git, in one place
+              Welcome to ILCode · JavaScript, Python and Git, in one place
             </p>
 
             <h1 className="mt-5 text-[38px] font-semibold leading-[1.04] tracking-[-0.035em] sm:text-[50px] lg:text-[52px]">
@@ -64,8 +64,8 @@ export default function LandingPage() {
             </h1>
 
             <p className="mt-5 max-w-[48ch] text-[15px] leading-7 text-muted sm:text-base">
-              Short lessons in JavaScript and Git, with a live editor, a terminal and
-              checks that tell you when it is right. No installs, no account —
+              Short lessons in JavaScript, Python and Git, with a live editor, a terminal
+              and checks that tell you when it is right. No installs, no account —
               everything runs in this browser.
             </p>
 
@@ -192,6 +192,12 @@ export default function LandingPage() {
             >
               Start with JavaScript
               <span aria-hidden>→</span>
+            </Link>
+            <Link
+              href="/topics/python"
+              className="inline-flex items-center gap-2 rounded-full border border-white/20 px-5 py-2.5 text-[13.5px] font-medium text-white/80 transition-colors hover:border-white/50 hover:text-white"
+            >
+              Start with Python
             </Link>
             <Link
               href="/topics/git"

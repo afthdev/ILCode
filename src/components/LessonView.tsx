@@ -103,6 +103,7 @@ export function LessonView({
   const number = topic.lessons.findIndex((item) => item.slug === lesson.slug) + 1;
   const done = isLessonDone(lesson);
   const percent = totalCount === 0 ? 0 : Math.round((solvedCount / totalCount) * 100);
+  const topicLang = topic.slug === "python" ? "py" : "js";
 
   const href = (slug: string) => `/topics/${topic.slug}/${slug}`;
 
@@ -163,7 +164,11 @@ export function LessonView({
           </div>
 
           {lesson.playground ? (
-            <Playground code={lesson.playground.code} caption={lesson.playground.caption} />
+            <Playground
+              code={lesson.playground.code}
+              caption={lesson.playground.caption}
+              lang={lesson.playground.lang ?? topicLang}
+            />
           ) : null}
 
           {lesson.exercises.length > 0 ? (
@@ -179,7 +184,12 @@ export function LessonView({
 
               <div className="mt-5 space-y-6">
                 {lesson.exercises.map((exercise, index) => (
-                  <ExerciseCard key={exercise.id} exercise={exercise} index={index} />
+                  <ExerciseCard
+                    key={exercise.id}
+                    exercise={exercise}
+                    index={index}
+                    defaultLang={topicLang}
+                  />
                 ))}
               </div>
             </div>

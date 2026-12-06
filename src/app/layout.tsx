@@ -10,7 +10,7 @@ import { SiteHeader } from "@/components/SiteHeader";
 export const metadata: Metadata = {
   title: "ILCode — learn to code in the browser",
   description:
-    "Short, hands-on lessons in JavaScript and Git. A real editor, a terminal and checks that tell you when it is right. No setup, no account.",
+    "Short, hands-on lessons in JavaScript, Python and Git. A real editor, a terminal and checks that tell you when it is right. No setup, no account.",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
@@ -31,6 +31,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                 <nav className="flex items-center gap-5 text-sm text-muted" aria-label="Topics">
                   <Link href="/topics/javascript" className="transition-colors hover:text-ink">
                     JavaScript
+                  </Link>
+                  <Link href="/topics/python" className="transition-colors hover:text-ink">
+                    Python
                   </Link>
                   <Link href="/topics/git" className="transition-colors hover:text-ink">
                     Git

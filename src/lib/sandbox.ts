@@ -191,9 +191,12 @@ self.onmessage = async function (event) {
 };
 `;
 
+import { runPython } from "./pythonSandbox";
+
 export type RunTest = { id: string; label: string; code: string };
 
 export type RunRequest = {
+  lang?: "js" | "py";
   code: string;
   exports?: string[];
   tests?: RunTest[];
@@ -304,6 +307,9 @@ function getFrame(): Promise<HTMLIFrameElement> {
 
 /** Runs code in a terminated-able worker, or in a sandboxed iframe when the DOM is needed. */
 export async function runCode(request: RunRequest): Promise<RunOutcome> {
+  if (request.lang === "py") {
+    return runPython(request);
+  }
   if (typeof window === "undefined") {
     return { logs: [], results: [], error: "The runner only works in a browser.", html: "" };
   }

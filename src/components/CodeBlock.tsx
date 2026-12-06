@@ -8,7 +8,7 @@ export function CodeBlock({
 }: {
   code: string;
   caption?: string;
-  lang?: "js" | "sh";
+  lang?: "js" | "sh" | "py";
   flush?: boolean;
 }) {
   return (

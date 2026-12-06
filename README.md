@@ -1,7 +1,7 @@
 # ILCode
 
-A hands-on coding school that runs in a browser tab. Two topics —
-**JavaScript** and **Git** — with short lessons, a live editor or terminal,
+A hands-on coding school that runs in a browser tab. Three topics —
+**JavaScript**, **Python**, and **Git** — with short lessons, a live editor or terminal,
 auto-checked exercises, hints and solutions. Progress is local by default and
 syncs to a tiny backend when you log in.
 
@@ -10,6 +10,7 @@ syncs to a tiny backend when you log in.
 | Topic | Lessons | Checks | Notes |
 | --- | --- | --- | --- |
 | JavaScript | 19 + 4 projects | 30 | editor + sandboxed runner |
+| Python | 17 + 3 projects | 24 | editor + Pyodide Web Worker |
 | Git | 9 | 9 | command line only — not GitHub |
 
 The Git topic is deliberately scoped to the `git` command line. GitHub is a
@@ -169,11 +170,14 @@ src/
   content/
     topics.ts                       # topic registry + helpers
     javascript.ts                   # assembles the JavaScript topic
+    python.ts                       # assembles the Python topic
     git.ts                          # Git lessons
     basics.ts functions.ts browser.ts advanced.ts async.ts projects.ts
+    pyBasics.ts pyCollections.ts pyFunctions.ts pyOop.ts pyHero.ts pyProjects.ts
     types.ts
   lib/
-    sandbox.ts                      # worker/iframe runner
+    sandbox.ts                      # worker/iframe runner (JS + Python dispatch)
+    pythonSandbox.ts                # Pyodide Web Worker runner
     gitCheck.ts                     # command normalisation + matching
     progress.tsx                    # localStorage store + backend push
     auth.tsx / authSession.ts       # login state, token storage

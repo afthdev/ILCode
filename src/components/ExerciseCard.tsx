@@ -8,16 +8,25 @@ import { CodeBlock } from "./CodeBlock";
 import { useProgress } from "@/lib/progress";
 import { runCode, type RunOutcome } from "@/lib/sandbox";
 import { commandMatches } from "@/lib/gitCheck";
-import { isCodeExercise, type Exercise } from "@/content";
+import { isCodeExercise, type CodeLang, type Exercise } from "@/content";
 
 type Mode = "run" | "check";
 
-export function ExerciseCard({ exercise, index }: { exercise: Exercise; index: number }) {
+export function ExerciseCard({
+  exercise,
+  index,
+  defaultLang = "js",
+}: {
+  exercise: Exercise;
+  index: number;
+  defaultLang?: CodeLang;
+}) {
   const { isSolved, markSolved } = useProgress();
   const solved = isSolved(exercise.id);
 
   const codeExercise = isCodeExercise(exercise) ? exercise : null;
   const commandExercise = isCodeExercise(exercise) ? null : exercise;
+  const codeLang: CodeLang = codeExercise?.lang ?? defaultLang;
 
   const [source, setSource] = useState(codeExercise?.starter ?? "");
   const [command, setCommand] = useState("");
@@ -47,6 +56,7 @@ export function ExerciseCard({ exercise, index }: { exercise: Exercise; index: n
     setRunning(true);
     setMode(kind);
     const result = await runCode({
+      lang: codeLang,
       code: source,
       exports: codeExercise.exports,
       tests: kind === "check" ? codeExercise.tests : [],
@@ -224,7 +234,9 @@ export function ExerciseCard({ exercise, index }: { exercise: Exercise; index: n
         ) : (
           <div className="mt-4 overflow-hidden rounded-xl border border-line-strong/70 bg-code">
             <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line bg-surface px-3 py-2">
-              <span className="font-mono text-[11px] text-muted">exercise.js</span>
+              <span className="font-mono text-[11px] text-muted">
+                {codeLang === "py" ? "exercise.py" : "exercise.js"}
+              </span>
               <div className="flex flex-wrap items-center gap-1.5">
                 {hintButton}
                 {solutionButton}
@@ -252,10 +264,12 @@ export function ExerciseCard({ exercise, index }: { exercise: Exercise; index: n
               onChange={setSource}
               height={editorHeight}
               label={`Editor for ${exercise.title}`}
+              lang={codeLang}
             />
             <RunnerOutput
               outcome={outcome}
               running={running}
+              lang={codeLang}
               emptyHint="console · run your code or check the answer"
             />
           </div>
@@ -343,7 +357,7 @@ export function ExerciseCard({ exercise, index }: { exercise: Exercise; index: n
             </div>
             <CodeBlock
               code={exercise.solution}
-              lang={codeExercise ? "js" : "sh"}
+              lang={codeExercise ? codeLang : "sh"}
               flush
             />
             <p className="border-t border-line bg-paper px-4 py-2.5 text-[12px] text-muted">
