@@ -11,7 +11,7 @@ export function Inline({ text }: { text: string }) {
           return (
             <code
               key={index}
-              className="rounded-[5px] border border-line bg-ink/[0.04] px-1.5 py-[1px] font-mono text-[0.85em] text-ink"
+              className="break-words [overflow-wrap:anywhere] rounded-[5px] border border-line bg-ink/[0.04] px-1.5 py-[1px] font-mono text-[0.85em] text-ink"
             >
               {part.slice(1, -1)}
             </code>

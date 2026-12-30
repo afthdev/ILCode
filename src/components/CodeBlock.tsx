@@ -20,7 +20,7 @@ export function CodeBlock({
       }
     >
       {caption ? (
-        <figcaption className="border-b border-white/10 px-4 py-2 font-mono text-[11px] text-white/45">
+        <figcaption className="border-b border-white/10 px-4 py-2 font-mono text-[11px] text-white/65">
           {caption}
         </figcaption>
       ) : null}

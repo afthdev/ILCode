@@ -50,7 +50,14 @@ export function TopicCurriculum({ topicSlug }: { topicSlug: string }) {
           <span className="font-mono">
             {solvedCount}/{stats.exercises}
           </span>
-          <span className="h-1 w-24 overflow-hidden rounded-full bg-line">
+          <span
+            role="progressbar"
+            aria-valuenow={percent}
+            aria-valuemin={0}
+            aria-valuemax={100}
+            aria-label={`${topic.name} progress`}
+            className="h-1 w-24 overflow-hidden rounded-full bg-line"
+          >
             <span
               className="block h-full rounded-full bg-accent transition-[width] duration-500"
               style={{ width: `${percent}%` }}
@@ -113,7 +120,7 @@ export function TopicCurriculum({ topicSlug }: { topicSlug: string }) {
                               </span>
                             ) : null}
                           </span>
-                          <span className="mt-0.5 line-clamp-1 block text-[13px] text-muted">
+                          <span className="mt-0.5 line-clamp-2 block text-[13px] text-muted sm:line-clamp-1">
                             {lesson.summary}
                           </span>
                         </span>

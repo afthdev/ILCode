@@ -165,7 +165,7 @@ export function ExerciseCard({
         </div>
 
         {commandExercise ? (
-          <div className="mt-4 overflow-hidden rounded-xl border border-line-strong/70 bg-code">
+          <div className="mt-4 overflow-hidden rounded-xl border border-line-strong/70 bg-code focus-within:ring-2 focus-within:ring-accent focus-within:ring-offset-1 focus-within:ring-offset-surface">
             <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line bg-surface px-3 py-2">
               <span className="font-mono text-[11px] text-muted">terminal</span>
               <div className="flex flex-wrap items-center gap-1.5">
@@ -183,28 +183,30 @@ export function ExerciseCard({
 
             <div className="px-4 py-4 font-mono text-[13px] leading-6">
               {attempt !== null ? (
-                <p className="text-white/40">
+                <p className="text-white/65">
                   <span className="mr-1 text-[#a9c7a0]">$</span>
                   {attempt}
                 </p>
               ) : null}
 
-              {commandStatus === "pass" ? (
-                <div className="mb-2">
-                  <p className="text-[#a9c7a0]">✓ command accepted</p>
-                  {commandExercise.result ? (
-                    <pre className="mt-1 whitespace-pre-wrap text-white/50">
-                      {commandExercise.result}
-                    </pre>
-                  ) : null}
-                </div>
-              ) : null}
+              <div role="status" aria-live="polite">
+                {commandStatus === "pass" ? (
+                  <div className="mb-2">
+                    <p className="text-[#a9c7a0]">✓ command accepted</p>
+                    {commandExercise.result ? (
+                      <pre className="mt-1 whitespace-pre-wrap text-white/70">
+                        {commandExercise.result}
+                      </pre>
+                    ) : null}
+                  </div>
+                ) : null}
 
-              {commandStatus === "fail" ? (
-                <p className="mb-2 text-[#e8a396]">{commandFeedback}</p>
-              ) : null}
+                {commandStatus === "fail" ? (
+                  <p className="mb-2 text-[#e8a396]">{commandFeedback}</p>
+                ) : null}
+              </div>
 
-              <div className="flex items-center gap-2">
+              <div className="-mx-2 flex items-center gap-2 rounded-lg px-2 py-1 focus-within:ring-2 focus-within:ring-accent focus-within:ring-offset-1 focus-within:ring-offset-code">
                 <label htmlFor={`${exercise.id}-command`} className="text-[#a9c7a0]">
                   $
                 </label>
@@ -223,16 +225,16 @@ export function ExerciseCard({
                   autoCapitalize="off"
                   autoCorrect="off"
                   spellCheck={false}
-                  className="min-w-0 flex-1 bg-transparent font-mono text-[13px] text-code-ink outline-none placeholder:text-white/25"
+                  className="min-w-0 flex-1 bg-transparent font-mono text-base text-code-ink outline-none placeholder:text-white/60 sm:text-[13px]"
                 />
-                <kbd className="hidden rounded border border-white/15 px-1.5 py-0.5 text-[10px] text-white/30 sm:block">
+                <kbd className="hidden rounded border border-white/20 px-1.5 py-0.5 text-[10px] text-white/60 sm:block">
                   ↵
                 </kbd>
               </div>
             </div>
           </div>
         ) : (
-          <div className="mt-4 overflow-hidden rounded-xl border border-line-strong/70 bg-code">
+          <div className="mt-4 overflow-hidden rounded-xl border border-line-strong/70 bg-code focus-within:ring-2 focus-within:ring-accent focus-within:ring-offset-1 focus-within:ring-offset-surface">
             <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line bg-surface px-3 py-2">
               <span className="font-mono text-[11px] text-muted">
                 {codeLang === "py" ? "exercise.py" : "exercise.js"}
@@ -305,6 +307,8 @@ export function ExerciseCard({
             </ul>
 
             <p
+              role="status"
+              aria-live="polite"
               className={`mt-3 rounded-lg px-3 py-2 text-[12.5px] ${
                 allPassed ? "bg-good-soft text-good" : "bg-bad-soft text-bad"
               }`}

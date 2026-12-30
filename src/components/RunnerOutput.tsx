@@ -97,7 +97,7 @@ export function RunnerOutput({ outcome, running, emptyHint, lang = "js" }: Props
 
   if (!outcome && !running) {
     return (
-      <div className="border-t border-white/10 px-4 py-3 font-mono text-[11px] text-white/35">
+      <div className="border-t border-white/10 px-4 py-3 font-mono text-[11px] text-white/65">
         {emptyHint ?? "console · output appears here"}
       </div>
     );
@@ -105,9 +105,9 @@ export function RunnerOutput({ outcome, running, emptyHint, lang = "js" }: Props
 
   return (
     <div className="border-t border-white/10">
-      <div className="flex items-center justify-between px-4 py-2 font-mono text-[10px] uppercase tracking-[0.18em] text-white/35">
+      <div className="flex items-center justify-between px-4 py-2 font-mono text-[10px] uppercase tracking-[0.18em] text-white/65">
         <span>console</span>
-        {running ? <span className="text-white/60">running…</span> : null}
+        {running ? <span className="text-white/75">running…</span> : null}
       </div>
 
       <div className="scroll-thin max-h-56 overflow-auto px-4 pb-4 font-mono text-[12px] leading-6">
@@ -127,14 +127,14 @@ export function RunnerOutput({ outcome, running, emptyHint, lang = "js" }: Props
                       : "whitespace-pre-wrap text-[#d8d5c9]"
                 }
               >
-                <span className="mr-2 text-white/30">›</span>
+                <span className="mr-2 text-white/60">›</span>
                 {entry.text}
               </p>
             ))
           : null}
 
         {!outcome?.error && !hasLogs ? (
-          <p className="text-white/35">
+          <p className="text-white/65">
             {outcome?.html
               ? "No console output."
               : outcome?.results.length
@@ -155,7 +155,7 @@ export function RunnerOutput({ outcome, running, emptyHint, lang = "js" }: Props
             title="Rendered output"
             sandbox=""
             srcDoc={previewDocument(outcome?.html ?? "", resolvedTheme)}
-            className="h-44 w-full border-0"
+            className="h-44 w-full border-0 bg-surface"
           />
         </div>
       ) : null}

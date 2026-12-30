@@ -8,7 +8,7 @@ export function TopicCards() {
   const { solved } = useProgress();
 
   return (
-    <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+    <div className="mt-10 grid gap-4 sm:grid-cols-2 md:grid-cols-3">
       {topics.map((topic, index) => {
         const stats = topicStats(topic);
         const solvedCount = topic.lessons.reduce(
@@ -66,7 +66,14 @@ export function TopicCards() {
                   {solvedCount}/{stats.exercises}
                 </span>
               </div>
-              <div className="mt-2 h-1 overflow-hidden rounded-full bg-line">
+              <div
+                role="progressbar"
+                aria-valuenow={percent}
+                aria-valuemin={0}
+                aria-valuemax={100}
+                aria-label={`${topic.name} progress`}
+                className="mt-2 h-1 overflow-hidden rounded-full bg-line"
+              >
                 <span
                   className="block h-full rounded-full bg-accent transition-[width] duration-500"
                   style={{ width: `${percent}%` }}

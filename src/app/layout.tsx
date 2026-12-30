@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import Link from "next/link";
 import "./globals.css";
 import { ThemeProvider } from "@/lib/theme";
@@ -14,6 +14,10 @@ export const metadata: Metadata = {
     "Short, hands-on lessons in JavaScript, Python and Git. A real editor, a terminal and checks that tell you when it is right. No setup, no account.",
 };
 
+export const viewport: Viewport = {
+  viewportFit: "cover",
+};
+
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en" data-theme="light" suppressHydrationWarning className="h-full">
@@ -21,14 +25,14 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         {/* eslint-disable-next-line @next/next/no-sync-scripts */}
         <script src="/theme-init.js" />
       </head>
-      <body className="flex min-h-full flex-col">
+      <body className="flex min-h-dvh flex-col">
         <ThemeProvider>
           <ProgressProvider>
             <AuthProvider>
               <DrawerProvider>
                 <SiteHeader />
                 <main className="flex-1">{children}</main>
-                <footer className="mt-20 border-t border-line">
+                <footer className="mt-20 border-t border-line pb-[env(safe-area-inset-bottom)] pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)]">
                   <div className="mx-auto flex max-w-6xl flex-col gap-4 px-5 py-10 sm:flex-row sm:items-center sm:justify-between sm:px-6">
                     <p className="text-sm text-muted">
                       <span className="font-mono text-ink">ILCode</span> — learn to code

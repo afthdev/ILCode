@@ -38,7 +38,7 @@ export function Playground({ code: initialCode, caption, lang = "js" }: Props) {
         <p className="text-xs text-muted">{caption ?? "Edit and run — nothing to install."}</p>
       </div>
 
-      <div className="overflow-hidden rounded-xl border border-line-strong/70 bg-code">
+      <div className="overflow-hidden rounded-xl border border-line-strong/70 bg-code focus-within:ring-2 focus-within:ring-accent focus-within:ring-offset-1 focus-within:ring-offset-surface">
         <div className="flex items-center justify-between gap-2 border-b border-line bg-surface px-3 py-2">
           <span className="font-mono text-[11px] text-muted">
             {lang === "py" ? "main.py" : "main.js"}

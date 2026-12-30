@@ -57,6 +57,11 @@
 }
 
 @layer base {
+  html,
+  body {
+    overflow-x: clip;
+  }
+
   html {
     scroll-behavior: smooth;
   }
@@ -97,7 +102,7 @@
   }
 
   .tok-com {
-    color: #75726a;
+    color: #939087;
     font-style: italic;
   }
   .tok-str {
@@ -119,12 +124,25 @@
   .editor-pre,
   .editor-textarea {
     font-family: var(--font-mono);
-    font-size: 13px;
+    font-size: 16px;
     line-height: 1.65;
     tab-size: 2;
     padding: 14px 16px;
     white-space: pre;
     letter-spacing: 0;
+    scrollbar-gutter: stable;
+  }
+
+  @media (min-width: 640px) {
+    .editor-pre,
+    .editor-textarea {
+      font-size: 13px;
+    }
+  }
+
+  .editor-pre {
+    scrollbar-width: thin;
+    scrollbar-color: transparent transparent;
   }
 
   .editor-pre code {

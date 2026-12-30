@@ -9,40 +9,44 @@ import { useTheme } from "@/lib/theme";
 
 export function SiteHeader() {
   const pathname = usePathname();
-  const { open } = useDrawer();
+  const { isOpen, open } = useDrawer();
   const { user, storage, openLogin } = useAuth();
   const { solvedCount, totalCount } = useProgress();
-  const { toggleTheme } = useTheme();
+  const { resolvedTheme, toggleTheme } = useTheme();
   const percent = totalCount === 0 ? 0 : Math.round((solvedCount / totalCount) * 100);
   const onSettings = pathname === "/settings";
+  const themeLabel =
+    resolvedTheme === "dark" ? "Switch to light theme" : "Switch to dark theme";
 
   return (
-    <header className="sticky top-0 z-40 border-b border-line bg-paper/85 backdrop-blur-md">
+    <header className="sticky top-0 z-40 border-b border-line bg-paper/85 pt-[env(safe-area-inset-top)] pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)] backdrop-blur-md">
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-2 px-4 sm:gap-3 sm:px-6">
-        <Link href="/" className="group flex items-center gap-2 sm:gap-2.5">
+        <Link href="/" className="group flex shrink-0 items-center gap-2 sm:gap-2.5">
           <span className="grid h-7 w-7 place-items-center rounded-md bg-ink font-mono text-[10px] font-semibold tracking-tight text-paper transition-colors group-hover:bg-accent">
             IL
           </span>
           <span className="font-mono text-[14.5px] tracking-tight">ILCode</span>
         </Link>
 
-        <div className="flex items-center gap-2 sm:gap-3">
+        <div className="flex min-w-0 items-center gap-1.5 sm:gap-3">
           {user ? (
             <Link
               href="/settings"
               title="Account and settings"
-              className="inline-flex items-center gap-1.5 rounded-full border border-line bg-surface px-2.5 py-1 text-[11.5px] text-muted transition-colors hover:border-line-strong hover:text-ink"
+              className="inline-flex min-w-0 items-center gap-1.5 rounded-full border border-line bg-surface px-2.5 py-1.5 text-[11.5px] text-muted transition-colors hover:border-line-strong hover:text-ink"
             >
               <span
-                className={`h-1.5 w-1.5 rounded-full ${
+                className={`h-1.5 w-1.5 shrink-0 rounded-full ${
                   storage === "memory" ? "bg-amber" : "bg-good"
                 }`}
                 aria-hidden
               />
-              {user.username}
+              <span className="min-w-0 max-w-[110px] truncate sm:max-w-[180px]">
+                {user.username}
+              </span>
               {storage === "memory" ? (
                 <span
-                  className="rounded-full bg-amber-soft px-1.5 py-0.5 text-[9.5px] font-medium uppercase tracking-[0.08em] text-amber"
+                  className="hidden shrink-0 rounded-full bg-amber-soft px-1.5 py-0.5 text-[9.5px] font-medium uppercase tracking-[0.08em] text-amber sm:inline-flex"
                   title="The backend has no persistent storage configured. Progress stays in this browser."
                 >
                   no sync
@@ -53,7 +57,7 @@ export function SiteHeader() {
             <button
               type="button"
               onClick={openLogin}
-              className="rounded-full px-2 py-1 text-[12.5px] text-muted transition-colors hover:text-ink"
+              className="shrink-0 rounded-full px-2.5 py-1.5 text-[12.5px] text-muted transition-colors hover:text-ink"
             >
               Log in
             </button>
@@ -81,9 +85,9 @@ export function SiteHeader() {
           <button
             type="button"
             onClick={toggleTheme}
-            aria-label="Toggle color theme"
-            title="Toggle color theme"
-            className="grid h-8 w-8 place-items-center rounded-full border border-line bg-surface text-muted transition-colors hover:border-line-strong hover:text-ink"
+            aria-label={themeLabel}
+            title={themeLabel}
+            className="grid h-9 w-9 shrink-0 place-items-center rounded-full border border-line bg-surface text-muted transition-colors hover:border-line-strong hover:text-ink sm:h-8 sm:w-8"
           >
             <svg
               className="h-3.5 w-3.5 dark:hidden"
@@ -124,7 +128,7 @@ export function SiteHeader() {
             aria-label="Settings"
             title="Settings"
             aria-current={onSettings ? "page" : undefined}
-            className={`grid h-8 w-8 place-items-center rounded-full border transition-colors ${
+            className={`grid h-9 w-9 shrink-0 place-items-center rounded-full border transition-colors sm:h-8 sm:w-8 ${
               onSettings
                 ? "border-ink bg-ink text-paper"
                 : "border-line bg-surface text-muted hover:border-line-strong hover:text-ink"
@@ -149,7 +153,8 @@ export function SiteHeader() {
             type="button"
             onClick={open}
             aria-haspopup="dialog"
-            className="inline-flex items-center gap-2 rounded-full border border-line-strong bg-surface px-3 py-1.5 text-[12.5px] text-ink transition-colors hover:border-ink"
+            aria-expanded={isOpen}
+            className="inline-flex min-h-9 shrink-0 items-center gap-2 rounded-full border border-line-strong bg-surface px-3 py-1.5 text-[12.5px] text-ink transition-colors hover:border-ink sm:min-h-8"
           >
             <span className="flex flex-col gap-[3px]" aria-hidden>
               <span className="h-[1.5px] w-3.5 rounded-full bg-current" />

@@ -50,14 +50,23 @@ function TopicsDrawer({ open, onClose }: { open: boolean; onClose: () => void })
   const closeRef = useRef<HTMLButtonElement>(null);
   const restoreRef = useRef<HTMLElement | null>(null);
 
-  useEffect(() => {
-    if (!open) return;
+  const handleClose = useCallback(() => {
+    setConfirmingReset(false);
+    onClose();
+  }, [onClose]);
 
-    restoreRef.current = document.activeElement as HTMLElement | null;
+  useEffect(() => {
+    if (!open) {
+      setConfirmingReset(false);
+      return;
+    }
+
+    restoreRef.current =
+      document.activeElement instanceof HTMLElement ? document.activeElement : null;
     closeRef.current?.focus();
 
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") onClose();
+      if (event.key === "Escape") handleClose();
     };
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
@@ -66,9 +75,12 @@ function TopicsDrawer({ open, onClose }: { open: boolean; onClose: () => void })
     return () => {
       document.removeEventListener("keydown", onKeyDown);
       document.body.style.overflow = previousOverflow;
-      restoreRef.current?.focus?.();
+      const prev = restoreRef.current;
+      if (prev && prev.isConnected) {
+        prev.focus();
+      }
     };
-  }, [open, onClose]);
+  }, [open, handleClose]);
 
   if (!open) return null;
 
@@ -77,7 +89,7 @@ function TopicsDrawer({ open, onClose }: { open: boolean; onClose: () => void })
       <button
         type="button"
         aria-label="Close topics"
-        onClick={onClose}
+        onClick={handleClose}
         className="drawer-backdrop absolute inset-0 h-full w-full cursor-default bg-black/35 backdrop-blur-[2px] dark:bg-black/60"
       />
 
@@ -85,10 +97,10 @@ function TopicsDrawer({ open, onClose }: { open: boolean; onClose: () => void })
         role="dialog"
         aria-modal="true"
         aria-label="Topics"
-        className="drawer-panel absolute inset-y-0 left-0 flex w-[86%] max-w-[348px] flex-col border-r border-line bg-paper shadow-[24px_0_60px_-40px_rgba(20,20,18,0.6)]"
+        className="drawer-panel absolute inset-y-0 left-0 flex w-[86%] max-w-[348px] flex-col border-r border-line bg-paper pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] shadow-[24px_0_60px_-40px_rgba(20,20,18,0.6)]"
       >
         <div className="flex items-center justify-between border-b border-line px-4 py-4">
-          <Link href="/" onClick={onClose} className="flex items-center gap-2.5">
+          <Link href="/" onClick={handleClose} className="flex items-center gap-2.5">
             <span className="grid h-7 w-7 place-items-center rounded-md bg-ink font-mono text-[10px] font-semibold tracking-tight text-paper">
               IL
             </span>
@@ -97,9 +109,9 @@ function TopicsDrawer({ open, onClose }: { open: boolean; onClose: () => void })
           <button
             ref={closeRef}
             type="button"
-            onClick={onClose}
+            onClick={handleClose}
             aria-label="Close topics"
-            className="grid h-8 w-8 place-items-center rounded-full border border-line text-muted transition-colors hover:border-line-strong hover:text-ink"
+            className="grid h-9 w-9 place-items-center rounded-full border border-line text-muted transition-colors hover:border-line-strong hover:text-ink sm:h-8 sm:w-8"
           >
             ✕
           </button>
@@ -126,7 +138,7 @@ function TopicsDrawer({ open, onClose }: { open: boolean; onClose: () => void })
                 <Link
                   key={topic.slug}
                   href={`/topics/${topic.slug}`}
-                  onClick={onClose}
+                  onClick={handleClose}
                   aria-current={active ? "page" : undefined}
                   className={`group block rounded-xl border px-3 py-3 transition-colors ${
                     active
@@ -148,7 +160,14 @@ function TopicsDrawer({ open, onClose }: { open: boolean; onClose: () => void })
                   <p className="mt-1 pl-6 text-[12px] leading-5 text-muted">
                     {topic.tagline}
                   </p>
-                  <div className="mt-2 ml-6 h-1 overflow-hidden rounded-full bg-line">
+                  <div
+                    role="progressbar"
+                    aria-valuenow={percent}
+                    aria-valuemin={0}
+                    aria-valuemax={100}
+                    aria-label={`${topic.name} progress`}
+                    className="mt-2 ml-6 h-1 overflow-hidden rounded-full bg-line"
+                  >
                     <span
                       className="block h-full rounded-full bg-accent transition-[width] duration-500"
                       style={{ width: `${percent}%` }}
@@ -162,7 +181,7 @@ function TopicsDrawer({ open, onClose }: { open: boolean; onClose: () => void })
           <div className="mt-6 border-t border-line px-2 pt-4">
             <Link
               href="/settings"
-              onClick={onClose}
+              onClick={handleClose}
               aria-current={pathname === "/settings" ? "page" : undefined}
               className={`flex items-center justify-between rounded-xl border px-3 py-2.5 text-[13px] font-medium transition-colors ${
                 pathname === "/settings"
@@ -236,7 +255,7 @@ function TopicsDrawer({ open, onClose }: { open: boolean; onClose: () => void })
                   type="button"
                   onClick={() => {
                     void logout();
-                    onClose();
+                    handleClose();
                   }}
                   className="mt-2 text-[11px] text-muted underline decoration-line-strong underline-offset-4 transition-colors hover:text-ink"
                 >
@@ -251,7 +270,7 @@ function TopicsDrawer({ open, onClose }: { open: boolean; onClose: () => void })
                 <button
                   type="button"
                   onClick={() => {
-                    onClose();
+                    handleClose();
                     openLogin();
                   }}
                   className="mt-2 text-[11px] text-ink underline decoration-line-strong underline-offset-4 transition-colors hover:text-accent"

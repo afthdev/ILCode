@@ -207,7 +207,7 @@ export function LessonView({
                 </p>
               </Link>
             ) : (
-              <span />
+              <span className="hidden sm:block" />
             )}
             {next ? (
               <Link

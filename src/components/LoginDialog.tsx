@@ -4,25 +4,48 @@ import { useEffect, useRef, useState } from "react";
 import { ApiError } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 
+const FOCUSABLE_SELECTOR =
+  'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+
 export function LoginDialog() {
   const { isLoginOpen, closeLogin, login, user } = useAuth();
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const dialogRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const restoreRef = useRef<HTMLElement | null>(null);
 
   useEffect(() => {
     if (!isLoginOpen) return;
 
-    restoreRef.current = document.activeElement as HTMLElement | null;
+    restoreRef.current =
+      document.activeElement instanceof HTMLElement ? document.activeElement : null;
     const focusTimer = window.setTimeout(() => inputRef.current?.focus(), 40);
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
 
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") closeLogin();
+      if (event.key === "Escape") {
+        closeLogin();
+        return;
+      }
+      if (event.key === "Tab" && dialogRef.current) {
+        const focusable = Array.from(
+          dialogRef.current.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR),
+        );
+        if (focusable.length === 0) return;
+        const first = focusable[0];
+        const last = focusable[focusable.length - 1];
+        if (event.shiftKey && document.activeElement === first) {
+          event.preventDefault();
+          last.focus();
+        } else if (!event.shiftKey && document.activeElement === last) {
+          event.preventDefault();
+          first.focus();
+        }
+      }
     };
     document.addEventListener("keydown", onKeyDown);
 
@@ -30,7 +53,10 @@ export function LoginDialog() {
       window.clearTimeout(focusTimer);
       document.removeEventListener("keydown", onKeyDown);
       document.body.style.overflow = previousOverflow;
-      restoreRef.current?.focus?.();
+      const prev = restoreRef.current;
+      if (prev && prev.isConnected) {
+        prev.focus();
+      }
     };
   }, [isLoginOpen, closeLogin]);
 
@@ -56,19 +82,20 @@ export function LoginDialog() {
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center px-4">
+    <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto px-4 py-4">
       <button
         type="button"
         aria-label="Close login"
         onClick={closeLogin}
-        className="drawer-backdrop absolute inset-0 h-full w-full cursor-default bg-black/35 backdrop-blur-[2px] dark:bg-black/60"
+        className="drawer-backdrop fixed inset-0 h-full w-full cursor-default bg-black/35 backdrop-blur-[2px] dark:bg-black/60"
       />
 
       <div
+        ref={dialogRef}
         role="dialog"
         aria-modal="true"
         aria-label="Log in to ILCode"
-        className="pop relative w-full max-w-[380px] rounded-2xl border border-line bg-surface p-6 shadow-[0_40px_80px_-40px_rgba(20,20,18,0.55)]"
+        className="pop relative my-auto max-h-[90dvh] w-full max-w-[380px] overflow-y-auto rounded-2xl border border-line bg-surface p-6 shadow-[0_40px_80px_-40px_rgba(20,20,18,0.55)]"
       >
         <div className="flex items-start justify-between gap-4">
           <div>
@@ -81,7 +108,7 @@ export function LoginDialog() {
             type="button"
             onClick={closeLogin}
             aria-label="Close login"
-            className="grid h-8 w-8 place-items-center rounded-full border border-line text-muted transition-colors hover:border-line-strong hover:text-ink"
+            className="grid h-9 w-9 place-items-center rounded-full border border-line text-muted transition-colors hover:border-line-strong hover:text-ink sm:h-8 sm:w-8"
           >
             ✕
           </button>
@@ -107,7 +134,7 @@ export function LoginDialog() {
               autoCorrect="off"
               spellCheck={false}
               required
-              className="mt-1.5 w-full rounded-lg border border-line-strong bg-paper px-3 py-2 font-mono text-[13px] text-ink outline-none transition-colors focus:border-accent"
+              className="mt-1.5 w-full rounded-lg border border-line-strong bg-paper px-3 py-2 font-mono text-base text-ink outline-none transition-colors focus:border-accent sm:text-[13px]"
             />
           </label>
 
@@ -121,12 +148,15 @@ export function LoginDialog() {
               onChange={(event) => setPassword(event.target.value)}
               autoComplete="current-password"
               required
-              className="mt-1.5 w-full rounded-lg border border-line-strong bg-paper px-3 py-2 font-mono text-[13px] text-ink outline-none transition-colors focus:border-accent"
+              className="mt-1.5 w-full rounded-lg border border-line-strong bg-paper px-3 py-2 font-mono text-base text-ink outline-none transition-colors focus:border-accent sm:text-[13px]"
             />
           </label>
 
           {error ? (
-            <p className="rounded-lg bg-bad-soft px-3 py-2 text-[12.5px] text-bad">
+            <p
+              role="alert"
+              className="rounded-lg bg-bad-soft px-3 py-2 text-[12.5px] text-bad"
+            >
               {error}
             </p>
           ) : null}

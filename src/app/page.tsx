@@ -44,16 +44,16 @@ export default function LandingPage() {
 
         <div className="relative mx-auto grid max-w-6xl items-center gap-12 px-5 pb-16 pt-14 sm:px-6 sm:pb-20 sm:pt-20 lg:grid-cols-[1.02fr_0.98fr] lg:gap-16 lg:pb-24 lg:pt-24">
           <div className="rise min-w-0">
-            <p className="inline-flex items-center gap-2 rounded-full border border-line bg-surface px-3 py-1 text-[11px] text-muted">
-              <span className="h-1.5 w-1.5 rounded-full bg-accent" aria-hidden />
-              Welcome to ILCode · JavaScript, Python and Git, in one place
+            <p className="inline-flex max-w-full items-center gap-2 rounded-full border border-line bg-surface px-3 py-1.5 text-[11px] leading-snug text-muted">
+              <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-accent" aria-hidden />
+              <span>Welcome to ILCode · JavaScript, Python and Git, in one place</span>
             </p>
 
             <h1 className="mt-5 text-[38px] font-semibold leading-[1.04] tracking-[-0.035em] sm:text-[50px] lg:text-[52px]">
               Learn to code
               <br />
-              by typing it
-              <span className="relative ml-2 whitespace-nowrap">
+              by typing it{" "}
+              <span className="relative whitespace-nowrap">
                 yourself
                 <span
                   className="absolute inset-x-0 -bottom-1 h-2 -skew-x-6 bg-accent-soft"
@@ -97,8 +97,8 @@ export default function LandingPage() {
                   <span className="h-2 w-2 rounded-full bg-white/20" />
                   <span className="h-2 w-2 rounded-full bg-white/20" />
                 </div>
-                <span className="font-mono text-[11px] text-white/40">lesson-01.js</span>
-                <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-white/30">
+                <span className="font-mono text-[11px] text-white/65">lesson-01.js</span>
+                <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-white/60">
                   JavaScript
                 </span>
               </div>
@@ -109,18 +109,20 @@ export default function LandingPage() {
             </div>
 
             <div className="relative z-10 mx-3 -mt-5 overflow-hidden rounded-xl border border-white/10 bg-code p-4 font-mono text-[12px] leading-6 shadow-[0_30px_60px_-40px_rgba(24,24,20,0.8)] sm:mx-8">
-              <div className="flex items-center justify-between text-[10px] uppercase tracking-[0.16em] text-white/35">
+              <div className="flex items-center justify-between text-[10px] uppercase tracking-[0.16em] text-white/65">
                 <span>terminal</span>
                 <span>Git</span>
               </div>
-              <div className="mt-2 space-y-0.5">
+              <div className="scroll-thin mt-2 space-y-0.5 overflow-x-auto">
                 {GIT_LINES.map((line) => (
-                  <p key={line} className="text-[#d8d5c9]">
+                  <p key={line} className="whitespace-nowrap text-[#d8d5c9]">
                     <span className="mr-2 text-[#a9c7a0]">$</span>
                     <span dangerouslySetInnerHTML={{ __html: highlightShell(line) }} />
                   </p>
                 ))}
-                <p className="pt-1 text-white/40">3 files changed, 12 insertions(+)</p>
+                <p className="whitespace-nowrap pt-1 text-white/65">
+                  3 files changed, 12 insertions(+)
+                </p>
               </div>
             </div>
 
@@ -175,13 +177,13 @@ export default function LandingPage() {
 
       <section className="mx-auto max-w-6xl px-5 py-16 sm:px-6 sm:py-20">
         <div className="overflow-hidden rounded-3xl border border-transparent bg-code px-6 py-12 text-code-ink dark:border-white/10 sm:px-10 sm:py-14">
-          <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-white/40">
+          <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-white/65">
             Start now
           </p>
           <h2 className="mt-3 max-w-[26ch] text-[26px] font-semibold leading-tight tracking-tight sm:text-[34px]">
             Your first commit is four commands away.
           </h2>
-          <p className="mt-3 max-w-[56ch] text-[14px] leading-6 text-white/55">
+          <p className="mt-3 max-w-[56ch] text-[14px] leading-6 text-white/70">
             Open a topic, write your first line, and let the checks answer. Come back
             whenever — this browser remembers where you stopped.
           </p>

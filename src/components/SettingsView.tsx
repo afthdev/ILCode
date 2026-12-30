@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import Link from "next/link";
 import { allLessons, topicStats, topics } from "@/content";
 import { useAuth } from "@/lib/auth";
@@ -82,6 +82,7 @@ export function SettingsView() {
   const [syncFeedback, setSyncFeedback] = useState<SyncFeedback | null>(null);
   const [confirmReset, setConfirmReset] = useState(false);
   const [exportMessage, setExportMessage] = useState<string | null>(null);
+  const themeRadioRefs = useRef<Array<HTMLButtonElement | null>>([]);
 
   const overallPercent =
     totalCount === 0 ? 0 : Math.round((solvedCount / totalCount) * 100);
@@ -355,15 +356,38 @@ export function SettingsView() {
               aria-label="Color theme"
               className="mt-4 grid gap-3 sm:grid-cols-3"
             >
-              {themeOptions.map((option) => {
+              {themeOptions.map((option, idx) => {
                 const selected = theme === option.value;
                 return (
                   <button
                     key={option.value}
+                    ref={(el) => {
+                      themeRadioRefs.current[idx] = el;
+                    }}
                     type="button"
                     role="radio"
                     aria-checked={selected}
+                    tabIndex={selected ? 0 : -1}
                     onClick={() => setTheme(option.value)}
+                    onKeyDown={(event) => {
+                      if (
+                        event.key !== "ArrowRight" &&
+                        event.key !== "ArrowLeft" &&
+                        event.key !== "ArrowDown" &&
+                        event.key !== "ArrowUp"
+                      ) {
+                        return;
+                      }
+                      event.preventDefault();
+                      const delta =
+                        event.key === "ArrowRight" || event.key === "ArrowDown"
+                          ? 1
+                          : -1;
+                      const nextIdx =
+                        (idx + delta + themeOptions.length) % themeOptions.length;
+                      setTheme(themeOptions[nextIdx].value);
+                      themeRadioRefs.current[nextIdx]?.focus();
+                    }}
                     className={`group rounded-xl border p-3 text-left transition-colors ${
                       selected
                         ? "border-accent bg-accent-soft/50"
@@ -493,7 +517,14 @@ export function SettingsView() {
                         {topicCompletedLessons}/{stats.lessons} lessons ·{" "}
                         {topicSolved}/{stats.exercises} exercises ({percent}%)
                       </p>
-                      <div className="mt-2 h-1 max-w-xs overflow-hidden rounded-full bg-line">
+                      <div
+                        role="progressbar"
+                        aria-valuenow={percent}
+                        aria-valuemin={0}
+                        aria-valuemax={100}
+                        aria-label={`${topic.name} progress`}
+                        className="mt-2 h-1 max-w-xs overflow-hidden rounded-full bg-line"
+                      >
                         <span
                           className="block h-full rounded-full bg-accent transition-[width] duration-500"
                           style={{ width: `${percent}%` }}
@@ -596,7 +627,7 @@ export function SettingsView() {
                         reset();
                         setConfirmReset(false);
                       }}
-                      className="rounded-lg bg-bad px-3.5 py-1.5 text-[12px] font-medium text-white transition-opacity hover:opacity-90"
+                      className="rounded-lg bg-bad px-3.5 py-1.5 text-[12px] font-medium text-white transition-opacity hover:opacity-90 dark:text-[#141413]"
                     >
                       Yes, reset everything
                     </button>
