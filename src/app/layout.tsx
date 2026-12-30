@@ -34,10 +34,15 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                 <main className="flex-1">{children}</main>
                 <footer className="mt-20 border-t border-line pb-[env(safe-area-inset-bottom)] pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)]">
                   <div className="mx-auto flex max-w-6xl flex-col gap-4 px-5 py-10 sm:flex-row sm:items-center sm:justify-between sm:px-6">
-                    <p className="text-sm text-muted">
-                      <span className="font-mono text-ink">ILCode</span> — learn to code
-                      in the browser. Progress stays on this device.
-                    </p>
+                    <div className="space-y-1">
+                      <p className="text-sm text-muted">
+                        <span className="font-mono text-ink">ILCode</span> — learn to code
+                        in the browser. Progress stays on this device.
+                      </p>
+                      <p className="font-mono text-[11px] tracking-[0.02em] text-muted">
+                        Crafted by afthdev.ai
+                      </p>
+                    </div>
                     <nav className="flex flex-wrap items-center gap-5 text-sm text-muted" aria-label="Footer">
                       <Link href="/topics/javascript" className="transition-colors hover:text-ink">
                         JavaScript
